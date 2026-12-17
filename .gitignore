@@ -1,0 +1,42 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+*.tsbuildinfo
+
+# Turborepo
+.turbo/
+
+# Env files: ignored by default (they may hold secrets).
+# Exception: the ERP portal's Firebase *web* configs, which are public and needed by every clone.
+.env
+!apps/erp-portal/.env
+.env.local
+.env.*.local
+.env.production
+!apps/erp-portal/.env.production
+
+# Firebase
+.firebase/
+emulator-data/
+# Partial exports left behind when the emulators are force-killed mid-export
+firebase-export-*/
+firebase-debug.log*
+firestore-debug.log*
+database-debug.log*
+pubsub-debug.log*
+ui-debug.log*
+
+# OS / editor
+.DS_Store
+.idea/
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+!.vscode/launch.json
+!.vscode/tasks.json
+npm-debug.log*
+
+# VS Code Chrome debug profile
+.vscode/.chrome-debug-profile/

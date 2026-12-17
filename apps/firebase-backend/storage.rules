@@ -1,0 +1,34 @@
+rules_version = '2';
+
+// KEEP IN SYNC with firestore.rules (same helpers and company domain).
+service firebase.storage {
+  match /b/{bucket}/o {
+
+    function isCompanyUser() {
+      return request.auth != null
+        && request.auth.token.email_verified == true
+        && request.auth.token.email.lower().matches('.*@esperiaquantum[.]com$');
+    }
+
+    function hasAnyRole(allowed) {
+      return isCompanyUser() && request.auth.token.get('roles', []).hasAny(allowed);
+    }
+
+    // Employee documents (contracts, IDs): hr read/write, ceo read.
+    match /employees/{employeeId}/{allPaths=**} {
+      allow read: if hasAnyRole(['ceo', 'hr']);
+      allow write: if hasAnyRole(['hr']);
+    }
+
+    // Per-user uploads (e.g. avatars): any company user reads, owner writes (max 5 MB).
+    match /users/{uid}/{allPaths=**} {
+      allow read: if isCompanyUser();
+      allow write: if isCompanyUser() && request.auth.uid == uid
+        && request.resource.size < 5 * 1024 * 1024;
+    }
+
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}

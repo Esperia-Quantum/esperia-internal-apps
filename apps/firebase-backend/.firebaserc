@@ -1,0 +1,6 @@
+{
+  "projects": {
+    "prod": "esperia-internal-apps",
+    "emulators": "demo-esperia"
+  }
+}

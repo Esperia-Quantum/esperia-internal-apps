@@ -1,0 +1,46 @@
+{
+  // Debugging always runs against the local emulators (demo-esperia), never production.
+  // Start here: "Debug: full stack" (Run and Debug panel, or F5).
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Portal: Chrome (attach to running dev server)",
+      "type": "chrome",
+      "request": "launch",
+      "url": "http://localhost:5173",
+      "webRoot": "${workspaceFolder}/apps/erp-portal",
+      "userDataDir": "${workspaceFolder}/.vscode/.chrome-debug-profile",
+      "skipFiles": ["**/node_modules/**"]
+    },
+    {
+      "name": "Functions: attach",
+      "type": "node",
+      "request": "attach",
+      "address": "127.0.0.1",
+      "port": 9229,
+      // Reattach after the emulator reloads functions on a code change.
+      "restart": true,
+      "sourceMaps": true,
+      "outFiles": ["${workspaceFolder}/apps/firebase-backend/dist/**/*.js"],
+      "skipFiles": ["<node_internals>/**", "**/node_modules/**"]
+    },
+    {
+      "name": "Script: seed emulators",
+      "type": "node",
+      "request": "launch",
+      "cwd": "${workspaceFolder}/apps/firebase-backend",
+      "runtimeArgs": ["--import", "tsx"],
+      "program": "${workspaceFolder}/apps/firebase-backend/scripts/seed.ts",
+      "console": "integratedTerminal",
+      "skipFiles": ["<node_internals>/**", "**/node_modules/**"]
+    }
+  ],
+  "compounds": [
+    {
+      "name": "Debug: full stack (emulators + portal + functions)",
+      "preLaunchTask": "dev (debug)",
+      "configurations": ["Portal: Chrome (attach to running dev server)", "Functions: attach"],
+      "stopAll": true
+    }
+  ]
+}

@@ -1,0 +1,71 @@
+rules_version = '2';
+
+// Access control for Esperia internal apps.
+//
+// Roles live in the Firebase Auth custom claim `roles` (a list), set only by the
+// `setUserRoles` Cloud Function. Users can hold several roles.
+//
+// KEEP IN SYNC with packages/shared/src/config/permissions.ts (ROLE_PERMISSIONS)
+// and packages/shared/src/config/company.ts (COMPANY_EMAIL_DOMAIN).
+// `npm run test:rules` checks this file against that table.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Signed in with a verified company Google account.
+    function isCompanyUser() {
+      return request.auth != null
+        && request.auth.token.email_verified == true
+        && request.auth.token.email.lower().matches('.*@esperiaquantum[.]com$');
+    }
+
+    function roles() {
+      return request.auth.token.get('roles', []);
+    }
+
+    function hasAnyRole(allowed) {
+      return isCompanyUser() && roles().hasAny(allowed);
+    }
+
+    // users/{uid}: profile + roles mirror. Written only by Cloud Functions.
+    // Everyone can read their own; users:read = ceo, org-admin.
+    match /users/{uid} {
+      allow read: if isCompanyUser() && (request.auth.uid == uid || hasAnyRole(['ceo', 'org-admin']));
+      allow write: if false;
+    }
+
+    // directory:read = every company user; employees:write = hr.
+    match /employees/{employeeId} {
+      allow read: if isCompanyUser();
+      allow write: if hasAnyRole(['hr']);
+    }
+
+    // compensation:read = ceo, hr, accountant; compensation:write = hr.
+    match /compensation/{employeeId} {
+      allow read: if hasAnyRole(['ceo', 'hr', 'accountant']);
+      allow write: if hasAnyRole(['hr']);
+    }
+
+    // hr:read = ceo, hr; hr:write = hr.
+    match /hr/{document=**} {
+      allow read: if hasAnyRole(['ceo', 'hr']);
+      allow write: if hasAnyRole(['hr']);
+    }
+
+    // finance:read = ceo, accountant; finance:write = accountant.
+    match /finance/{document=**} {
+      allow read: if hasAnyRole(['ceo', 'accountant']);
+      allow write: if hasAnyRole(['accountant']);
+    }
+
+    // audit:read = ceo, org-admin. Written only by Cloud Functions.
+    match /auditLogs/{entryId} {
+      allow read: if hasAnyRole(['ceo', 'org-admin']);
+      allow write: if false;
+    }
+
+    // Deny everything else by default.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

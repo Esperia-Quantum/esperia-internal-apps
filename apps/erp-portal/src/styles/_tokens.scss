@@ -1,0 +1,11 @@
+// SCSS helpers. Colours come from the shadcn CSS variables in shared-ux,
+// so SCSS and Tailwind stay in sync (including dark mode).
+$sidebar-width: 15rem;
+$header-height: 3.5rem;
+$breakpoint-md: 768px;
+
+@mixin md-up {
+  @media (min-width: $breakpoint-md) {
+    @content;
+  }
+}

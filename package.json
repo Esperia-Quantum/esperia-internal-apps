@@ -1,0 +1,41 @@
+{
+  "name": "esperia-internal-apps",
+  "private": true,
+  "type": "module",
+  "packageManager": "npm@11.19.1",
+  "engines": {
+    "node": ">=24"
+  },
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "node scripts/dev.mjs",
+    "dev:prod": "npm run dev:prod -w @esperia/erp-portal",
+    "emulators": "npm run emulators -w @esperia/firebase-backend",
+    "build": "turbo run build",
+    "typecheck": "turbo run typecheck",
+    "lint": "turbo run lint",
+    "test:rules": "npm run test:rules -w @esperia/firebase-backend",
+    "seed": "npm run seed -w @esperia/firebase-backend",
+    "grant-role": "npm run grant-role -w @esperia/firebase-backend --",
+    "deploy": "npm run deploy -w @esperia/firebase-backend --",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "clean": "turbo run clean"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@typescript/native": "npm:typescript@^7.0.2",
+    "chalk": "^6.0.1",
+    "eslint": "^10.17.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "eslint-plugin-react-refresh": "^0.5.8",
+    "globals": "^17.15.0",
+    "prettier": "^3.10.3",
+    "turbo": "^2.11.17",
+    "typescript": "npm:@typescript/typescript6@^6.0.2",
+    "typescript-eslint": "^8.76.0"
+  }
+}
