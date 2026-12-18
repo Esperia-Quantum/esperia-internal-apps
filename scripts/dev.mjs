@@ -8,7 +8,7 @@
 //    Debug functions:   npm run dev -- --inspect-functions
 //
 // Ctrl+C stops the portal first, then the emulators (which export their data).
-import { spawn } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import net from 'node:net';
@@ -17,6 +17,7 @@ import readline from 'node:readline';
 import { fileURLToPath } from 'node:url';
 import chalk from 'chalk';
 
+const isWindows = process.platform === 'win32';
 const repoRoot = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const backendDir = path.join(repoRoot, 'apps/firebase-backend');
 const portalDir = path.join(repoRoot, 'apps/esperia-hub');
@@ -109,13 +110,14 @@ function openInBrowser(url) {
   child.unref();
 }
 
-function start(name, args, cwd, tag, extraEnv = {}) {
+function start(name, args, cwd, tag, extraEnv = {}, { ipc = false } = {}) {
   const child = spawn(process.execPath, args, {
     cwd,
     // Own process group: Ctrl+C reaches only this script, which then stops
     // children in order (portal first, then emulators) with a single signal each.
     detached: true,
-    stdio: ['ignore', 'pipe', 'pipe'],
+    // IPC: on Windows the emulator runner is stopped with messages, not signals.
+    stdio: ipc ? ['ignore', 'pipe', 'pipe', 'ipc'] : ['ignore', 'pipe', 'pipe'],
     env: { ...process.env, FORCE_COLOR: process.env.FORCE_COLOR ?? '1', ...extraEnv },
   });
   prefixOutput(child, tag);
@@ -233,11 +235,28 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 /** Signal a detached child's whole process group (the child plus anything it spawned). */
 function killGroup(child, signal) {
+  if (isWindows) {
+    // No process groups or signals on Windows: kill the process tree.
+    spawnSync('taskkill', ['/pid', String(child.pid), '/T', '/F'], { stdio: 'ignore' });
+    return;
+  }
   try {
     process.kill(-child.pid, signal);
   } catch {
     child.kill(signal);
   }
+}
+
+/**
+ * Ask the emulator runner to stop. On Windows, kill('SIGINT') would terminate it at
+ * once (no export, Firebase orphaned), so it gets a message over IPC instead.
+ */
+function signalEmulators(kind) {
+  if (isWindows) {
+    if (emulators.connected) emulators.send(kind);
+    return;
+  }
+  emulators.kill(kind === 'force' ? 'SIGUSR2' : 'SIGINT');
 }
 
 async function forceExit() {
@@ -247,7 +266,7 @@ async function forceExit() {
   if (isRunning(emulators)) {
     // SIGUSR2 tells the emulator runner to kill the Firebase process tree itself;
     // killing only the runner would leave Firebase orphaned and its ports in use.
-    emulators.kill('SIGUSR2');
+    signalEmulators('force');
     await Promise.race([emulators.exited, sleep(5000)]);
     if (isRunning(emulators)) killGroup(emulators, 'SIGKILL');
   }
@@ -273,7 +292,7 @@ async function shutdown(reason, exitCode = 0) {
   if (isRunning(emulators)) {
     log(chalk.dim('Stopping emulators and exporting data (this can take a few seconds)…'));
     log(chalk.dim('Press Ctrl+C again to force quit'));
-    emulators.kill('SIGINT');
+    signalEmulators('stop');
     await emulators.exited;
   }
   if (forcing) return; // forceExit() finishes up and exits with code 1
@@ -287,7 +306,8 @@ process.on('exit', () => {
   // Safety net if this script dies unexpectedly.
   if (isRunning(portal)) killGroup(portal, 'SIGKILL');
   // Ask the emulators to stop cleanly; they export data and exit on their own.
-  if (!forcing && isRunning(emulators)) emulators.kill('SIGINT');
+  // (On Windows the runner sees the IPC channel close and does the same.)
+  if (!forcing && isRunning(emulators) && !isWindows) emulators.kill('SIGINT');
 });
 
 console.log(chalk.bold(`\n${chalk.magenta('◆')} Esperia dev (emulator mode)\n`));
@@ -309,6 +329,8 @@ emulators = start(
   [path.join(backendDir, 'scripts/emulators.mjs'), ...emulatorArgs],
   backendDir,
   tags.emu,
+  {},
+  { ipc: isWindows },
 );
 emulators.reportedReady = false;
 emulators.lines.addEventListener('line', (event) => {

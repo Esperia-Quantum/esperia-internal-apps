@@ -15,6 +15,7 @@ import * as esbuild from 'esbuild';
 
 import { buildOptions, writeDeployManifest } from './build.mjs';
 
+const isWindows = process.platform === 'win32';
 const root = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const dataDir = path.join(root, 'emulator-data');
 const projectId = 'demo-esperia';
@@ -82,7 +83,8 @@ log(`Persisting data in ${chalk.cyan(path.relative(process.cwd(), dataDir) || da
 
 // Detached = own process group, so a terminal Ctrl+C reaches only this script,
 // which forwards exactly one SIGINT. A second SIGINT would make the Firebase CLI
-// skip --export-on-exit.
+// skip --export-on-exit. On Windows, detached means no console, so Ctrl+C reaches
+// neither the CLI nor its Java emulators and this script stops them (see stop()).
 const child = spawn(process.execPath, [firebaseBin(), ...args], {
   cwd: root,
   stdio: 'inherit',
@@ -95,6 +97,8 @@ const child = spawn(process.execPath, [firebaseBin(), ...args], {
 const DUPLICATE_SIGNAL_WINDOW_MS = 1500;
 let stopRequestedAt = 0;
 let forced = false;
+let stoppedCleanly = false; // Windows: data exported, then the tree was killed on purpose
+let exportProcess = null;
 
 const isFirebaseRunning = () => child.exitCode === null && child.signalCode === null;
 
@@ -128,7 +132,8 @@ function forceKillFirebase() {
   if (forced) return;
   forced = true;
   log(chalk.red('Forcing shutdown (emulator data will not be exported)'));
-  if (process.platform === 'win32') {
+  exportProcess?.kill();
+  if (isWindows) {
     spawnSync('taskkill', ['/pid', String(child.pid), '/T', '/F'], { stdio: 'ignore' });
     return;
   }
@@ -144,6 +149,34 @@ function forceKillFirebase() {
   }
 }
 
+/** Kill the Firebase process tree on Windows, where there are no signals to send. */
+const killTreeWindows = () =>
+  spawnSync('taskkill', ['/pid', String(child.pid), '/T', '/F'], { stdio: 'ignore' });
+
+const exportArgs = ['emulators:export', dataDir, '--project', projectId, '--force'];
+
+/**
+ * Windows has no SIGINT to send: child.kill('SIGINT') terminates the CLI at once and
+ * --export-on-exit never runs. Ask the running emulators to export over the hub
+ * (`firebase emulators:export`), then stop the process tree.
+ */
+async function stopWindows() {
+  exportProcess = spawn(process.execPath, [firebaseBin(), ...exportArgs], {
+    cwd: root,
+    stdio: 'inherit',
+  });
+  const code = await new Promise((resolve) => {
+    exportProcess.on('exit', (c) => resolve(c));
+    exportProcess.on('error', () => resolve(1));
+  });
+  exportProcess = null;
+  if (forced || !isFirebaseRunning()) return;
+  if (code === 0) log(chalk.green('Emulator data exported'));
+  else log(chalk.red('Export failed: data from this session was not saved'));
+  stoppedCleanly = code === 0;
+  killTreeWindows();
+}
+
 const stop = (signal) => {
   if (stopRequestedAt) {
     if (Date.now() - stopRequestedAt >= DUPLICATE_SIGNAL_WINDOW_MS) forceKillFirebase();
@@ -152,16 +185,34 @@ const stop = (signal) => {
   stopRequestedAt = Date.now();
   log(chalk.yellow(`Received ${signal}: exporting data and stopping emulators…`));
   log(chalk.dim('Press Ctrl+C again to force quit'));
-  child.kill('SIGINT');
+  if (isWindows) void stopWindows();
+  else child.kill('SIGINT');
 };
 process.on('SIGINT', () => stop('SIGINT'));
 process.on('SIGTERM', () => stop('SIGTERM'));
-// Used by the root launcher (dev) to force quit without the duplicate window.
-process.on('SIGUSR2', forceKillFirebase);
+if (isWindows) {
+  // The root launcher (dev) can't signal this script on Windows, so it sends
+  // messages over an IPC channel instead. If the launcher dies, the channel closes.
+  process.on('message', (message) => {
+    if (message === 'stop') stop('stop request');
+    else if (message === 'force') forceKillFirebase();
+  });
+  process.on('disconnect', () => stop('launcher exited'));
+} else {
+  // Used by the root launcher (dev) to force quit without the duplicate window.
+  process.on('SIGUSR2', forceKillFirebase);
+}
 process.on('exit', () => {
+  if (forced || !isFirebaseRunning()) return;
+  if (isWindows) {
+    // Unexpected exit: export synchronously, then kill the tree so it isn't orphaned.
+    spawnSync(process.execPath, [firebaseBin(), ...exportArgs], { cwd: root, stdio: 'inherit' });
+    killTreeWindows();
+    return;
+  }
   // Unexpected exit: ask Firebase to shut down cleanly. It runs in its own process
   // group, so it finishes exporting and exits on its own instead of being orphaned.
-  if (!forced && isFirebaseRunning()) child.kill('SIGINT');
+  child.kill('SIGINT');
 });
 
 child.on('exit', async (code, signal) => {
@@ -171,5 +222,6 @@ child.on('exit', async (code, signal) => {
       ? chalk.green(forced ? 'Emulators killed' : 'Emulators stopped')
       : chalk.red(`Emulators exited (${signal ?? code})`),
   );
+  if (stoppedCleanly) process.exit(0);
   process.exit(code ?? (stopRequestedAt && !forced ? 0 : 1));
 });
