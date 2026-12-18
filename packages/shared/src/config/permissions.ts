@@ -18,6 +18,7 @@ export const PERMISSIONS = [
   'users:read',
   'users:manage-roles',
   'audit:read',
+  'assets:read',
 ] as const;
 
 export type Permission = (typeof PERMISSIONS)[number];
@@ -26,8 +27,8 @@ export type Permission = (typeof PERMISSIONS)[number];
 export const BASELINE_PERMISSIONS: readonly Permission[] = ['directory:read'];
 
 export const ROLE_PERMISSIONS: Record<Role, readonly Permission[]> = {
-  ceo: ['compensation:read', 'hr:read', 'finance:read', 'users:read', 'audit:read'],
-  'org-admin': ['users:read', 'users:manage-roles', 'audit:read'],
+  ceo: ['compensation:read', 'hr:read', 'finance:read', 'users:read', 'audit:read', 'assets:read'],
+  'org-admin': ['users:read', 'users:manage-roles', 'audit:read', 'assets:read'],
   hr: ['employees:write', 'compensation:read', 'compensation:write', 'hr:read', 'hr:write'],
   accountant: ['compensation:read', 'finance:read', 'finance:write'],
 };

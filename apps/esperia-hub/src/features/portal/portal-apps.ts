@@ -1,7 +1,8 @@
-import { Clock, Receipt, SquareKanban, Users, type LucideIcon } from 'lucide-react';
+import { Clock, Laptop, Receipt, SquareKanban, Users, type LucideIcon } from 'lucide-react';
+import type { Permission } from '@esperia/shared';
 
 export interface PortalApp {
-  id: 'people' | 'timesheet' | 'invoice' | 'board';
+  id: 'people' | 'timesheet' | 'invoice' | 'board' | 'assets';
   name: string;
   tag: string;
   blurb: string;
@@ -10,6 +11,8 @@ export interface PortalApp {
   accent: string;
   /** In-app route. Apps without one are not available yet. */
   to?: string;
+  /** Only people with this permission see the card. */
+  permission?: Permission;
 }
 
 /** The internal apps offered on the launcher, in display order. */
@@ -46,5 +49,14 @@ export const PORTAL_APPS: readonly PortalApp[] = [
     blurb: 'Plan work together on boards, lists and cards.',
     icon: SquareKanban,
     accent: 'var(--brand-blue-light)',
+  },
+  {
+    id: 'assets',
+    name: 'Asset Management',
+    tag: 'IT',
+    blurb: 'Track company devices, who has them and their handover sign-offs.',
+    icon: Laptop,
+    accent: 'var(--brand-dusty-green)',
+    permission: 'assets:read',
   },
 ];

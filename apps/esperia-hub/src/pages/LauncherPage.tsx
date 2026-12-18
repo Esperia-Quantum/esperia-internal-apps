@@ -11,7 +11,7 @@ import { UserChip } from '@/features/portal/UserChip';
 
 /** After sign-in: everyone picks an internal app here. Always dark, like the sign-in page. */
 export function LauncherPage() {
-  const { user, roles, signOut } = useAuth();
+  const { user, roles, can, signOut } = useAuth();
   if (!user) return null; // RequireAuth only renders this page for a signed-in user
 
   const name = user.displayName || user.email?.split('@')[0] || 'there';
@@ -19,6 +19,7 @@ export function LauncherPage() {
   const roleLabel = roles.length
     ? roles.map((r) => ROLE_LABELS[r]).join(', ')
     : EMPLOYEE_ROLE_LABEL;
+  const apps = PORTAL_APPS.filter((app) => !app.permission || can(app.permission));
 
   return (
     <div className={PORTAL_THEME}>
@@ -42,8 +43,11 @@ export function LauncherPage() {
         <p className="text-muted-foreground mt-3 text-[15px]">
           Pick an app. One sign-in works across all of them.
         </p>
-        <ul role="list" className="mt-8 grid gap-4 sm:mt-10 sm:grid-cols-2 xl:grid-cols-4">
-          {PORTAL_APPS.map((app) => (
+        <ul
+          role="list"
+          className="mt-8 grid grid-cols-[repeat(auto-fit,minmax(15rem,1fr))] gap-4 sm:mt-10"
+        >
+          {apps.map((app) => (
             <AppCard key={app.id} app={app} />
           ))}
         </ul>
