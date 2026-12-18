@@ -205,8 +205,8 @@ async function main() {
   console.log(`  ${chalk.green('✔')} ${EMPLOYEES.length} employees + compensation records written`);
 
   console.log(
-    `\n${chalk.green.bold('Done.')} Use the quick sign-in buttons on the login page, or sign in with` +
-      ` any user above and password ${chalk.yellow(EMULATOR_TEST_PASSWORD)}\n`,
+    `\n${chalk.green.bold('Done.')} Sign in with ${chalk.yellow('Continue with Google')} on the` +
+      ` login page and pick any user above.\n`,
   );
 }
 

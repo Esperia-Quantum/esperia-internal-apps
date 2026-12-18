@@ -114,7 +114,7 @@ Pass `-- --no-open` (or set `NO_OPEN=1`) to skip opening the browser.
 npm run seed
 ```
 
-The login page then shows **quick sign-in buttons** for each test user (emulator mode only).
+Then sign in as one of the test users: **Continue with Google** lists them (the emulator's stand-in for Google).
 
 **Stopping:** press Ctrl+C **once**. The portal stops first, then the emulators save their data to `apps/firebase-backend/emulator-data/` (git-ignored), so it's there next time. A second Ctrl+C force-quits without saving.
 
@@ -142,7 +142,7 @@ Run these from the repo root.
 
 ## Access control
 
-**Sign-in:** Google accounts on the **`esperiaquantum.com`** domain only. Any other account is disabled on its first sign-in and refused by the security rules.
+**Sign-in:** Google single sign-on with **`esperiaquantum.com`** accounts only; there is no email and password sign-in. Any other account, and any account whose email is not verified, is disabled on its first sign-in and refused by the security rules. After sign-in, the app launcher (`/`) lists the internal apps; the hub's dashboard is at `/dashboard`.
 
 **Roles** are stored in the Firebase Auth custom claim `roles`, as a list, so a user can hold several:
 
@@ -162,7 +162,7 @@ Everyone is an Employee, so a user with an empty `roles` list still has the empl
 
 ### Emulator test users
 
-These are **fictional** people. `npm run seed` creates these accounts (password `password123`, or use the quick sign-in buttons). Everyone is also an Employee.
+These are **fictional** people. `npm run seed` creates these accounts; pick them under **Continue with Google**. Everyone is also an Employee.
 
 | Name   | Email                       | Roles                          | Country | Salary currency |
 | ------ | --------------------------- | ------------------------------ | ------- | --------------- |
@@ -203,9 +203,10 @@ The company domain is set in [`packages/shared/src/config/company.ts`](packages/
 ```
 apps/esperia-hub/src/
   app/              App shell, router, layout
-  features/auth/    AuthProvider (roles + permissions), route guards
+  features/auth/    AuthProvider (roles + permissions), route guards, sign-in form parts
+  features/portal/  Brand frame of the sign-in page and app launcher (hands artwork, app cards)
   modules/<name>/   One folder per ERP module: routes.tsx + pages/ + components/
-  pages/            Login, Dashboard, NotFound
+  pages/            Login, Launcher, Dashboard, NotFound
   lib/              Firebase client (switches to emulators in emulator mode), hooks
   styles/           Tailwind entry (index.css) + SCSS tokens/global styles
 apps/firebase-backend/

@@ -87,6 +87,7 @@ const CHECKS: Partial<Record<Permission, (db: Db) => Promise<unknown>>> = {
   'users:read': (db) => getDoc(doc(db, COLLECTIONS.users, 'someone-else')),
   'audit:read': (db) => getDoc(doc(db, COLLECTIONS.auditLogs, 'a1')),
   // users:manage-roles is enforced by the setUserRoles function, not rules.
+  // assets:read only shows the launcher card; the asset app enforces its own access.
 };
 
 const SUBJECTS: { name: string; roles: Role[] }[] = [

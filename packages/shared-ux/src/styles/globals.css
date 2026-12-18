@@ -11,6 +11,22 @@
 @custom-variant dark (&:is(.dark *));
 
 :root {
+  /* Esperia brand palette (Esperia Brand Figma file, as on esperiaquantum.com). */
+  --brand-forest: #16443b;
+  --brand-dusty-green: #6f8e7c;
+  --brand-burgundy: #89182a;
+  --brand-rose: #c5445a;
+  --brand-primary-red: #ab3d4a;
+  --brand-accent-red: #de5e60;
+  --brand-coral: #e58870;
+  --brand-night: #0a1513;
+  --brand-night-raised: #0b1a17;
+  --brand-forest-deep: #0f2c27;
+  /* Lighter steps of the brand hues, for text and accents on the dark brand background. */
+  --brand-red-light: #ec7d84;
+  --brand-teal-light: #6fc0a8;
+  --brand-blue-light: #8ab8d6;
+
   --radius: 0.625rem;
   --background: oklch(1 0 0);
   --foreground: oklch(0.145 0 0);
@@ -69,7 +85,39 @@
   --sidebar-ring: oklch(0.556 0 0);
 }
 
+/*
+ * The Esperia brand's dark palette, for screens shared by every app (sign-in, app launcher), which are
+ * always dark like esperiaquantum.com. Use together with `.dark`, after which it is declared.
+ */
+.brand-dark {
+  --background: #0d0d0e;
+  --foreground: #ecefed;
+  --card: #141615;
+  --card-foreground: #ecefed;
+  --primary: #5fa393;
+  --primary-foreground: #0d0d0e;
+  --muted: #1a1c1b;
+  --muted-foreground: #95a09b;
+  --accent: #1c2624;
+  --accent-foreground: #cfe1db;
+  --destructive: var(--brand-red-light);
+  --border: #242827;
+  --input: #2c3130;
+  --ring: #5fa393;
+  color-scheme: dark;
+}
+
 @theme inline {
+  --font-brand: 'Open Sans', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Raleway', 'Open Sans', ui-sans-serif, system-ui, sans-serif;
+  --color-brand-forest: var(--brand-forest);
+  --color-brand-rose: var(--brand-rose);
+  --color-brand-primary-red: var(--brand-primary-red);
+  --color-brand-accent-red: var(--brand-accent-red);
+  --color-brand-coral: var(--brand-coral);
+  --color-brand-red-light: var(--brand-red-light);
+  --color-brand-teal-light: var(--brand-teal-light);
+  --color-brand-blue-light: var(--brand-blue-light);
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
