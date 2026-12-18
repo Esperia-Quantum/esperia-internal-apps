@@ -2,12 +2,10 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import {
   GoogleAuthProvider,
   onIdTokenChanged,
-  signInWithEmailAndPassword,
   signInWithPopup,
   signOut as firebaseSignOut,
   type User,
 } from 'firebase/auth';
-import { FirebaseError } from 'firebase/app';
 import { doc, onSnapshot } from 'firebase/firestore';
 import {
   COLLECTIONS,
@@ -21,16 +19,13 @@ import {
 
 import { auth, db } from '@/lib/firebase';
 import { AuthContext, type AuthState } from './auth-context';
+import { describeAuthError, NOT_COMPANY, NOT_VERIFIED } from './auth-errors';
 
-const NOT_COMPANY = `Please sign in with your @${COMPANY_EMAIL_DOMAIN} Google account.`;
-
-function describeError(error: unknown): string {
-  if (error instanceof FirebaseError) {
-    if (error.code === 'auth/user-disabled') return `This account is disabled. ${NOT_COMPANY}`;
-    if (error.code === 'auth/popup-closed-by-user') return 'Sign-in was cancelled.';
-    return error.code.replace('auth/', '').replaceAll('-', ' ');
-  }
-  return 'Sign-in failed.';
+/** Why a signed-in account may not use the apps, or null. Mirrors isCompanyUser() in the rules. */
+function rejectionFor(user: User): string | null {
+  if (!isCompanyEmail(user.email)) return NOT_COMPANY;
+  if (!user.emailVerified) return NOT_VERIFIED;
+  return null;
 }
 
 export function AuthProvider({ children }: { children: ReactNode }) {
@@ -43,8 +38,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   // Roles come from the `roles` custom claim in the ID token.
   useEffect(() => {
     return onIdTokenChanged(auth, async (nextUser) => {
-      if (nextUser && !isCompanyEmail(nextUser.email)) {
-        setError(NOT_COMPANY);
+      const rejection = nextUser && rejectionFor(nextUser);
+      if (rejection) {
+        setError(rejection);
         await firebaseSignOut(auth);
         return;
       }
@@ -91,15 +87,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         try {
           await signInWithPopup(auth, provider);
         } catch (err) {
-          setError(describeError(err));
-        }
-      },
-      signInWithPassword: async (email, password) => {
-        setError(null);
-        try {
-          await signInWithEmailAndPassword(auth, email, password);
-        } catch (err) {
-          setError(describeError(err));
+          setError(describeAuthError(err));
         }
       },
       signOut: () => firebaseSignOut(auth),

@@ -11,9 +11,8 @@ export interface AuthState {
   loading: boolean;
   /** Set when a sign-in was rejected (e.g. not a company account). */
   error: string | null;
+  /** Google single sign-on, the only way in. */
   signInWithGoogle: () => Promise<void>;
-  /** Emulator only: quick sign-in for seeded test users. */
-  signInWithPassword: (email: string, password: string) => Promise<void>;
   signOut: () => Promise<void>;
 }
 
