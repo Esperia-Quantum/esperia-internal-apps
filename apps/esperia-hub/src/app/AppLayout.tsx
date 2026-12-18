@@ -1,5 +1,5 @@
-import { NavLink, Outlet } from 'react-router';
-import { LogOut } from 'lucide-react';
+import { Link, NavLink, Outlet } from 'react-router';
+import { LayoutGrid, LogOut } from 'lucide-react';
 import { EMPLOYEE_ROLE_LABEL, getAccessibleModules, ROLE_LABELS } from '@esperia/shared';
 import { Badge } from '@esperia/shared-ux/components/ui/badge';
 import { Button } from '@esperia/shared-ux/components/ui/button';
@@ -20,11 +20,11 @@ export function AppLayout() {
   return (
     <div className={styles.shell}>
       <aside className={styles.sidebar}>
-        <div className={styles.brand}>
-          <img src="/favicon.svg" alt="" className="size-6" />
+        <Link to="/" className={styles.brand} title="All apps">
+          <img src="/favicon.svg" alt="" className="size-6 object-contain" />
           Esperia Hub
-        </div>
-        <NavLink to="/" end className={linkClass}>
+        </Link>
+        <NavLink to="/dashboard" end className={linkClass}>
           <DashboardIcon /> Dashboard
         </NavLink>
         {modules.map((m) => {
@@ -35,6 +35,9 @@ export function AppLayout() {
             </NavLink>
           );
         })}
+        <Link to="/" className={cn(styles.navLink, 'mt-auto')}>
+          <LayoutGrid /> All apps
+        </Link>
       </aside>
 
       <div className="flex min-w-0 flex-col">
@@ -52,6 +55,12 @@ export function AppLayout() {
                 </Badge>
               ))}
             </div>
+            {/* Leaves the hub but stays signed in; Sign out ends the session for every app. */}
+            <Button asChild variant="ghost" size="sm">
+              <Link to="/">
+                <LayoutGrid /> All apps
+              </Link>
+            </Button>
             <Button variant="ghost" size="sm" onClick={() => void signOut()}>
               <LogOut /> Sign out
             </Button>

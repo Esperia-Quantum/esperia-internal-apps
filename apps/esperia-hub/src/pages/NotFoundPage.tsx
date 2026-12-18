@@ -9,7 +9,7 @@ export function NotFoundPage() {
       description="The page you are looking for does not exist."
       action={
         <Button asChild variant="outline">
-          <Link to="/">Back to dashboard</Link>
+          <Link to="/dashboard">Back to dashboard</Link>
         </Button>
       }
     />

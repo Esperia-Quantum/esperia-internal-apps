@@ -6,6 +6,7 @@ import { employeesRoutes } from '@/modules/employees/routes';
 import { financeRoutes } from '@/modules/finance/routes';
 import { hrRoutes } from '@/modules/hr/routes';
 import { DashboardPage } from '@/pages/DashboardPage';
+import { LauncherPage } from '@/pages/LauncherPage';
 import { LoginPage } from '@/pages/LoginPage';
 import { NotFoundPage } from '@/pages/NotFoundPage';
 import { AppLayout } from './AppLayout';
@@ -15,10 +16,12 @@ export const router = createBrowserRouter([
   {
     element: <RequireAuth />,
     children: [
+      // The app launcher is full screen, outside the hub's sidebar layout.
+      { index: true, element: <LauncherPage /> },
       {
         element: <AppLayout />,
         children: [
-          { index: true, element: <DashboardPage /> },
+          { path: 'dashboard', element: <DashboardPage /> },
           employeesRoutes,
           hrRoutes,
           financeRoutes,
