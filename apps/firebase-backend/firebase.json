@@ -21,8 +21,8 @@
     "rules": "storage.rules"
   },
   "hosting": {
-    "site": "esperia-erp",
-    "public": "../erp-portal/dist",
+    "site": "esperia-hub",
+    "public": "../esperia-hub/dist",
     "ignore": [
       "firebase.json",
       "**/.*",

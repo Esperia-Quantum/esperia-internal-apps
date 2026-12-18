@@ -4,12 +4,12 @@ Internal tools for Esperia Quantum employees. The monorepo is built with **Turbo
 
 | Workspace                                        | What it is                                                                                                                                     |
 | ------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------- |
-| [`apps/erp-portal`](apps/erp-portal)             | ERP portal: a client-side React SPA (Vite, TypeScript, Tailwind CSS, shadcn/ui, SCSS). Modules: **Employees**, **HR**, **Finance**, **Admins** |
+| [`apps/esperia-hub`](apps/esperia-hub)             | Esperia Hub: a client-side React SPA (Vite, TypeScript, Tailwind CSS, shadcn/ui, SCSS). Modules: **Employees**, **HR**, **Finance**, **Admins** |
 | [`apps/firebase-backend`](apps/firebase-backend) | Cloud Functions, Firestore and Storage security rules, emulator config, seed and admin scripts, rules tests                                    |
 | [`packages/shared`](packages/shared)             | Plain TypeScript: types, roles and permissions, business logic. No React                                                                       |
 | [`packages/shared-ux`](packages/shared-ux)       | Shared React components: shadcn/ui primitives, Esperia custom components and the theme                                                         |
 
-Firebase project: **`esperia-internal-apps`**. Hosting site: **`esperia-erp`** (https://esperia-erp.web.app).
+Firebase project: **`esperia-internal-apps`**. Hosting site: **`esperia-hub`** (https://esperia-hub.web.app).
 
 ---
 
@@ -37,9 +37,9 @@ npm run dev
 
 1. Starts the Firebase emulators (Auth, Functions, Firestore, Storage). Functions rebuild automatically when you change them.
 2. Waits until **every** emulator is ready.
-3. Starts the ERP portal in emulator mode.
+3. Starts the Esperia Hub in emulator mode.
 4. Prints the URLs and opens both pages in your browser:
-   - ERP Portal: http://localhost:5173
+   - Esperia Hub: http://localhost:5173
    - Emulator UI: http://127.0.0.1:4000
 
 Pass `-- --no-open` (or set `NO_OPEN=1`) to skip opening the browser.
@@ -56,7 +56,7 @@ The login page then shows **quick sign-in buttons** for each test user (emulator
 
 > The emulators always use the `demo-esperia` project, which is never connected to real Firebase resources. Local development can't touch production data.
 
-Log lines are labelled by source: `launcher` (the dev script), `emulators` (Firebase) and `erp-portal` (Vite).
+Log lines are labelled by source: `launcher` (the dev script), `emulators` (Firebase) and `esperia-hub` (Vite).
 
 ## Scripts
 
@@ -137,7 +137,7 @@ The company domain is set in [`packages/shared/src/config/company.ts`](packages/
 ## Project structure
 
 ```
-apps/erp-portal/src/
+apps/esperia-hub/src/
   app/              App shell, router, layout
   features/auth/    AuthProvider (roles + permissions), route guards
   modules/<name>/   One folder per ERP module: routes.tsx + pages/ + components/
@@ -153,7 +153,7 @@ apps/firebase-backend/
 ### Adding an ERP module
 
 1. Add the module to `ERP_MODULES` in [`packages/shared/src/config/modules.ts`](packages/shared/src/config/modules.ts) with a `requiredPermission`. Add a new permission in `permissions.ts` if it needs one.
-2. Create `apps/erp-portal/src/modules/<name>/routes.tsx`, copying an existing module. Pages load lazily behind `RequirePermission`.
+2. Create `apps/esperia-hub/src/modules/<name>/routes.tsx`, copying an existing module. Pages load lazily behind `RequirePermission`.
 3. Register the route in `src/app/router.tsx` and an icon in `src/app/nav.ts`.
 4. Add Firestore rules for any new collections, plus test cases in `test/rules.test.ts`.
 
@@ -165,7 +165,7 @@ apps/firebase-backend/
 
 ### Adding shadcn/ui components
 
-Run this from `apps/erp-portal`. The component installs into `packages/shared-ux`:
+Run this from `apps/esperia-hub`. The component installs into `packages/shared-ux`:
 
 ```bash
 npx shadcn@latest add dialog
@@ -177,10 +177,10 @@ Then import it with `import { Dialog } from '@esperia/shared-ux/components/ui/di
 
 | File                              | Committed | Used by                                                                                 |
 | --------------------------------- | --------- | --------------------------------------------------------------------------------------- |
-| `apps/erp-portal/.env`            | yes       | **Default.** `npm run dev`: `demo-esperia` on the local emulators                       |
-| `apps/erp-portal/.env.production` | yes       | `vite build` (deploys) and `npm run dev:prod`: the real `esperia-internal-apps` project |
-| `apps/erp-portal/.env.example`    | yes       | Template listing the variables                                                          |
-| `apps/erp-portal/.env.local`      | **no**    | Personal overrides (git-ignored)                                                        |
+| `apps/esperia-hub/.env`            | yes       | **Default.** `npm run dev`: `demo-esperia` on the local emulators                       |
+| `apps/esperia-hub/.env.production` | yes       | `vite build` (deploys) and `npm run dev:prod`: the real `esperia-internal-apps` project |
+| `apps/esperia-hub/.env.example`    | yes       | Template listing the variables                                                          |
+| `apps/esperia-hub/.env.local`      | **no**    | Personal overrides (git-ignored)                                                        |
 
 The Firebase **web** config is a set of public identifiers, not secrets. Access is enforced by Auth, the security rules and the domain check. **Never commit real secrets.** Any other `.env` file, such as Cloud Functions secrets, stays git-ignored.
 
@@ -189,7 +189,7 @@ The Firebase **web** config is a set of public identifiers, not secrets. Access 
 Local development can't reach production by accident:
 
 - **Emulators by default.** Every local command uses the `demo-esperia` project. `demo-` projects only exist in the emulators.
-- **Runtime guard** (`apps/erp-portal/src/lib/environment.ts`). Before Firebase loads, the portal refuses to start on a local machine pointed at a real project, and shows why instead. It also refuses mismatched configs, such as emulator mode with a real project ID from a stray `.env.local`.
+- **Runtime guard** (`apps/esperia-hub/src/lib/environment.ts`). Before Firebase loads, the portal refuses to start on a local machine pointed at a real project, and shows why instead. It also refuses mismatched configs, such as emulator mode with a real project ID from a stray `.env.local`.
 - **Explicit opt-in.** To debug against production data locally, run `VITE_ALLOW_PROD=true npm run dev:prod`. A red **PRODUCTION DATA** banner stays on screen the whole time.
 - **No default deploy target.** `.firebaserc` has only named aliases (`prod`, `emulators`), so a plain `firebase deploy` fails with "No active project". Don't run `firebase use prod`, because that sets an active project on your machine and undoes this.
 - **Guarded deploy script** (see below).
@@ -202,7 +202,7 @@ Open **Run and Debug** and pick a configuration (`.vscode/launch.json`):
 
 | Configuration          | What it does                                                                                                                                                                                  |
 | ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Debug: full stack**  | Starts `npm run dev` with the functions debugger, opens Chrome on the portal, and attaches to Cloud Functions. Breakpoints work in both `apps/erp-portal/src` and `apps/firebase-backend/src` |
+| **Debug: full stack**  | Starts `npm run dev` with the functions debugger, opens Chrome on the portal, and attaches to Cloud Functions. Breakpoints work in both `apps/esperia-hub/src` and `apps/firebase-backend/src` |
 | Portal: Chrome         | Attaches Chrome to an already running dev server on port 5173                                                                                                                                 |
 | Functions: attach      | Attaches to functions started with `npm run dev -- --inspect-functions` (port 9229)                                                                                                           |
 | Script: seed emulators | Runs `scripts/seed.ts` under the debugger                                                                                                                                                     |
@@ -214,7 +214,7 @@ While the functions debugger is attached, function timeouts are disabled and all
 ### One-time Firebase console setup
 
 - **Authentication → Sign-in method:** turn on **Google**. Leave Email/Password off.
-- **Authentication → Settings → Authorized domains:** add `esperia-erp.web.app`.
+- **Authentication → Settings → Authorized domains:** add `esperia-hub.web.app`.
 - Create **Firestore** and **Storage** if they don't exist yet.
 - **Billing:** Cloud Functions need the **Blaze** plan.
 
@@ -222,7 +222,7 @@ While the functions debugger is attached, function timeouts are disabled and all
 
 ```bash
 npx firebase login                  # with an account that has access to esperia-internal-apps
-npm run deploy                      # rules + functions + hosting (site: esperia-erp)
+npm run deploy                      # rules + functions + hosting (site: esperia-hub)
 npm run deploy -- --only hosting    # extra args go to `firebase deploy`
 ```
 

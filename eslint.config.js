@@ -24,7 +24,7 @@ export default tseslint.config(
     },
   },
   {
-    files: ['apps/erp-portal/**/*.{ts,tsx}', 'packages/shared-ux/**/*.{ts,tsx}'],
+    files: ['apps/esperia-hub/**/*.{ts,tsx}', 'packages/shared-ux/**/*.{ts,tsx}'],
     languageOptions: {
       globals: { ...globals.browser },
     },

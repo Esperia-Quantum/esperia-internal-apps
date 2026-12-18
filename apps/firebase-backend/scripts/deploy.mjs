@@ -79,7 +79,7 @@ const turbo = path.join(path.dirname(require.resolve('turbo/package.json')), 'bi
 if (run(process.execPath, [turbo, 'run', 'build', '--force'], { stdio: 'inherit' }).status !== 0) {
   fail('Build failed. Nothing was deployed.');
 }
-const assetsDir = path.join(repoRoot, 'apps/erp-portal/dist/assets');
+const assetsDir = path.join(repoRoot, 'apps/esperia-hub/dist/assets');
 const bundle = readdirSync(assetsDir)
   .filter((f) => f.endsWith('.js'))
   .map((f) => readFileSync(path.join(assetsDir, f), 'utf8'))

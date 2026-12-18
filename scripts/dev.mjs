@@ -2,8 +2,8 @@
 //
 // 1. Starts the Firebase emulators (apps/firebase-backend).
 // 2. Waits until every emulator configured in firebase.json is accepting connections.
-// 3. Starts the ERP portal against the emulators (apps/erp-portal, default .env).
-// 4. Prints the ERP Portal and Emulator UI URLs and opens both in the default browser.
+// 3. Starts the Esperia Hub against the emulators (apps/esperia-hub, default .env).
+// 4. Prints the Esperia Hub and Emulator UI URLs and opens both in the default browser.
 //    Skip opening with: npm run dev -- --no-open   (or NO_OPEN=1)
 //    Debug functions:   npm run dev -- --inspect-functions
 //
@@ -19,15 +19,15 @@ import chalk from 'chalk';
 
 const repoRoot = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const backendDir = path.join(repoRoot, 'apps/firebase-backend');
-const portalDir = path.join(repoRoot, 'apps/erp-portal');
+const portalDir = path.join(repoRoot, 'apps/esperia-hub');
 
 const READY_TIMEOUT_MS = Number(process.env.EMULATOR_READY_TIMEOUT_MS ?? 5 * 60_000);
 const POLL_INTERVAL_MS = 500;
 
 const tags = {
-  launcher: chalk.bgBlue.white.bold(' launcher '),
-  emu: chalk.bgMagenta.white.bold('emulators '),
-  web: chalk.bgCyan.black.bold('erp-portal'),
+  launcher: chalk.bgBlue.white.bold(' launcher  '),
+  emu: chalk.bgMagenta.white.bold(' emulators '),
+  web: chalk.bgCyan.black.bold('esperia-hub'),
 };
 const log = (msg) => console.log(`${tags.launcher} ${msg}`);
 
@@ -81,7 +81,7 @@ function waitForViteUrl(child, timeoutMs = 60_000) {
         resolve(match[1].replace(/\/$/, ''));
       }
     });
-    child.exited.then(() => reject(new Error('erp-portal exited before it was ready')));
+    child.exited.then(() => reject(new Error('esperia-hub exited before it was ready')));
   });
 }
 
@@ -329,13 +329,13 @@ try {
 }
 
 // Step 3: portal
-log(`Step 3/3 ${chalk.bold('Starting erp-portal (vite, emulator config)')}`);
+log(`Step 3/3 ${chalk.bold('Starting esperia-hub (vite, emulator config)')}`);
 // Force emulator config even if someone's .env.local points elsewhere.
-portal = start('erp-portal', [viteBin()], portalDir, tags.web, {
+portal = start('esperia-hub', [viteBin()], portalDir, tags.web, {
   VITE_USE_FIREBASE_EMULATORS: 'true',
 });
 portal.exited.then(({ code, signal }) => {
-  if (!shuttingDown) void shutdown(`erp-portal exited (${signal ?? code})`, code ?? 1);
+  if (!shuttingDown) void shutdown(`esperia-hub exited (${signal ?? code})`, code ?? 1);
 });
 
 let portalUrl;
@@ -359,7 +359,7 @@ console.log(
     line,
     `  ${chalk.green.bold('✔ Esperia dev environment is ready')}`,
     '',
-    `  ${chalk.bold('ERP Portal ')}   ${chalk.cyan.underline(portalUrl)}`,
+    `  ${chalk.bold('Esperia Hub')}   ${chalk.cyan.underline(portalUrl)}`,
     uiUrl ? `  ${chalk.bold('Emulator UI')}   ${chalk.magenta.underline(uiUrl)}` : null,
     '',
     `  ${chalk.dim('First time? Seed test users in another terminal: npm run seed')}`,

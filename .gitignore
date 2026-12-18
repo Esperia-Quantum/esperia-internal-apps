@@ -9,13 +9,13 @@ dist/
 .turbo/
 
 # Env files: ignored by default (they may hold secrets).
-# Exception: the ERP portal's Firebase *web* configs, which are public and needed by every clone.
+# Exception: the Esperia Hub's Firebase *web* configs, which are public and needed by every clone.
 .env
-!apps/erp-portal/.env
+!apps/esperia-hub/.env
 .env.local
 .env.*.local
 .env.production
-!apps/erp-portal/.env.production
+!apps/esperia-hub/.env.production
 
 # Firebase
 .firebase/

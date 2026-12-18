@@ -31,14 +31,14 @@ export function checkEnvironment(): EnvironmentProblem | null {
     return {
       title: 'Firebase project not configured',
       detail: 'VITE_FIREBASE_PROJECT_ID is empty.',
-      fix: 'Check apps/erp-portal/.env and .env.production.',
+      fix: 'Check apps/esperia-hub/.env and .env.production.',
     };
   }
   if (usingEmulators && !isDemoProject) {
     return {
       title: 'Emulator mode with a real project',
       detail: `Emulator mode must use a "demo-" project ID, but this build uses "${firebaseProjectId}".`,
-      fix: 'Use the demo config in apps/erp-portal/.env.',
+      fix: 'Use the demo config in apps/esperia-hub/.env.',
     };
   }
   if (!usingEmulators && isDemoProject) {

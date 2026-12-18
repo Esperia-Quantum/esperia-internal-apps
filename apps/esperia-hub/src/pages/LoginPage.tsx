@@ -60,7 +60,7 @@ export function LoginPage() {
     <div className="bg-muted/40 flex min-h-screen items-center justify-center p-4">
       <Card className="w-full max-w-sm">
         <CardHeader>
-          <CardTitle className="text-xl">Esperia ERP</CardTitle>
+          <CardTitle className="text-xl">Esperia Hub</CardTitle>
           <CardDescription>
             Sign in with your @{COMPANY_EMAIL_DOMAIN} Google account.
           </CardDescription>

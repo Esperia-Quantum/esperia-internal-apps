@@ -12,7 +12,7 @@
   ],
   "scripts": {
     "dev": "node scripts/dev.mjs",
-    "dev:prod": "npm run dev:prod -w @esperia/erp-portal",
+    "dev:prod": "npm run dev:prod -w @esperia/esperia-hub",
     "emulators": "npm run emulators -w @esperia/firebase-backend",
     "build": "turbo run build",
     "typecheck": "turbo run typecheck",

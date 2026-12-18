@@ -22,7 +22,7 @@ export function AppLayout() {
       <aside className={styles.sidebar}>
         <div className={styles.brand}>
           <img src="/favicon.svg" alt="" className="size-6" />
-          Esperia ERP
+          Esperia Hub
         </div>
         <NavLink to="/" end className={linkClass}>
           <DashboardIcon /> Dashboard
