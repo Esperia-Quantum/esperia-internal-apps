@@ -33,6 +33,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [roles, setRoles] = useState<Role[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [signedOut, setSignedOut] = useState(false);
   const tokenIssuedAt = useRef(0);
 
   // Roles come from the `roles` custom claim in the ID token.
@@ -46,6 +47,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       }
       setUser(nextUser);
       if (nextUser) {
+        setSignedOut(false);
         const token = await nextUser.getIdTokenResult();
         tokenIssuedAt.current = new Date(token.issuedAtTime).getTime();
         setRoles(normalizeRoles(token.claims['roles']));
@@ -79,6 +81,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       can: (permission) => permissions.has(permission),
       loading,
       error,
+      signedOut,
       signInWithGoogle: async () => {
         setError(null);
         const provider = new GoogleAuthProvider();
@@ -90,9 +93,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           setError(describeAuthError(err));
         }
       },
-      signOut: () => firebaseSignOut(auth),
+      signOut: async () => {
+        setSignedOut(true); // before the session ends, so RequireAuth sees it in the same render
+
+        await firebaseSignOut(auth);
+      },
     };
-  }, [user, roles, loading, error]);
+  }, [user, roles, loading, error, signedOut]);
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
