@@ -57,6 +57,36 @@ nvm use 24
 
 nvm for Windows is a separate tool from nvm. It doesn't read `.nvmrc`, so always give the version: `nvm use 24`, not `nvm use`.
 
+If **Smart App Control** is on (Windows Security → App & browser control), it blocks unsigned build tools such as Turborepo and Rolldown, and it has no per-app exceptions. Leave it on and use WSL instead.
+
+### Windows with WSL
+
+WSL runs the project in Linux, where Smart App Control doesn't block the build tools. In PowerShell:
+
+```powershell
+wsl --install -d Ubuntu      # restart if asked
+wsl -d Ubuntu                # the first start asks for a Linux username and password
+```
+
+Then, in the Ubuntu terminal, install Java and [nvm](https://github.com/nvm-sh/nvm#installing-and-updating):
+
+```bash
+sudo apt update && sudo apt install -y git curl openjdk-25-jdk-headless
+curl -fsSL https://raw.githubusercontent.com/nvm-sh/nvm/v0.42.0/install.sh | bash
+```
+
+Open a new Ubuntu terminal and run `nvm install 24`, then follow [Getting started](#getting-started) there, with these differences:
+
+- Use the Linux commands (`nvm use`, not `nvm use 24`).
+- Clone into your Linux home folder (`cd ~`), not under `/mnt/c`, where file access is much slower.
+- If the browser doesn't open by itself, go to http://localhost:5173 in Windows.
+
+To edit the code, install the [WSL extension](https://marketplace.visualstudio.com/items?itemName=ms-vscode-remote.remote-wsl) in VS Code, then run `code .` in the repo folder. To push with the GitHub sign-in from Git for Windows, run this once in Ubuntu:
+
+```bash
+git config --global credential.helper "/mnt/c/Program\ Files/Git/mingw64/bin/git-credential-manager.exe"
+```
+
 ## Getting started
 
 ```bash
@@ -279,13 +309,14 @@ This needs Application Default Credentials (`gcloud auth application-default log
 
 ## Troubleshooting
 
-| Problem                                                    | Fix                                                                                                                             |
-| ---------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
-| `Ports already in use`                                     | Another emulator instance is running. Stop it (Ctrl+C in its terminal), or find it with `lsof -i :8080` (Windows: `netstat -ano | findstr :8080`) |
-| `firebase-tools no longer supports Java version before 25` | Install JDK 25 and put it on your `PATH` (see [Prerequisites](#prerequisites))                                                  |
-| `Firebase CLI … incompatible with Node.js v20`             | Run `nvm use` in the repo (Node 24)                                                                                             |
-| `npm warn install-scripts …` during install                | Expected. npm 11 skips package install scripts by default, and nothing here needs them                                          |
-| Signed in but a module says "No access"                    | Ask an org admin for the role. It applies within seconds, with no sign-out                                                      |
+| Problem                                                                                                         | Fix                                                                                                                             |
+| --------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| `Ports already in use`                                                                                          | Another emulator instance is running. Stop it (Ctrl+C in its terminal), or find it with `lsof -i :8080` (Windows: `netstat -ano | findstr :8080`) |
+| `firebase-tools no longer supports Java version before 25`                                                      | Install JDK 25 and put it on your `PATH` (see [Prerequisites](#prerequisites))                                                  |
+| `Firebase CLI … incompatible with Node.js v20`                                                                  | Run `nvm use` in the repo (Node 24)                                                                                             |
+| Windows: `spawn UNKNOWN`, `Cannot find native binding` or `An Application Control policy has blocked this file` | Smart App Control is probably blocking the build tools; reinstalling won't help. See [Windows with WSL](#windows-with-wsl)      |
+| `npm warn install-scripts …` during install                                                                     | Expected. npm 11 skips package install scripts by default, and nothing here needs them                                          |
+| Signed in but a module says "No access"                                                                         | Ask an org admin for the role. It applies within seconds, with no sign-out                                                      |
 
 ## Contributing
 

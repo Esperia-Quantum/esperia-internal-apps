@@ -1,0 +1,2 @@
+# Check out text files with LF on every OS, so Prettier gives the same result on Windows and macOS.
+* text=auto eol=lf
