@@ -98,6 +98,15 @@ $stacked: 1080px; // below this the sign-in page puts the hands above the form
   position: absolute;
   inset: 0 0 auto;
   z-index: 10;
+
+  // the sign-in page shows a larger logo than the launcher
+  .logo {
+    width: 170px;
+
+    @include sm-up {
+      width: 220px;
+    }
+  }
 }
 
 .loginMain {

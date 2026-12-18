@@ -54,13 +54,30 @@ export function LoginPage() {
           <Button
             type="button"
             variant="outline"
-            className="border-foreground/15 bg-foreground/5 hover:bg-foreground/10 dark:bg-foreground/5 dark:hover:bg-foreground/10 mt-6 h-12 w-full rounded-full text-[15px] font-semibold"
+            className={cn(
+              'group border-foreground/15 bg-foreground/5 dark:bg-foreground/5 mt-6 h-12 w-full rounded-full text-[15px] font-semibold',
+              // the brand red on hover and keyboard focus
+              'hover:bg-brand-primary-red dark:hover:bg-brand-primary-red hover:shadow-brand-accent-red/40 hover:border-transparent hover:text-white hover:shadow-lg',
+              'focus-visible:bg-brand-primary-red dark:focus-visible:bg-brand-primary-red focus-visible:text-white',
+            )}
             disabled={busy}
             onClick={() => void signIn()}
           >
-            <GoogleIcon />
+            {/* Google's mark needs a white background on the brand red: it grows out from the "G". */}
+            <span className="relative grid size-6 place-items-center">
+              <span
+                aria-hidden
+                className="absolute inset-0 scale-0 rounded-full bg-white opacity-0 transition-[scale,opacity] duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] group-hover:scale-100 group-hover:opacity-100 group-focus-visible:scale-100 group-focus-visible:opacity-100 motion-reduce:transition-none"
+              />
+              <span className="relative">
+                <GoogleIcon />
+              </span>
+            </span>
             {busy ? 'Signing in…' : 'Continue with Google'}
           </Button>
+          <p className="text-muted-foreground mt-4 text-center text-[13px]">
+            Trouble signing in? Ask HR.
+          </p>
 
           {usingEmulators && (
             <p className="border-border text-muted-foreground mt-8 border-t pt-4 text-xs leading-relaxed">
