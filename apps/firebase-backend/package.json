@@ -13,7 +13,7 @@
     "lint": "eslint .",
     "test:rules": "firebase emulators:exec --config firebase.test.json --only firestore,storage --project demo-esperia-rules-test 'vitest run'",
     "deploy": "node scripts/deploy.mjs",
-    "clean": "rm -rf dist"
+    "clean": "node -e \"require('fs').rmSync('dist', { recursive: true, force: true })\""
   },
   "dependencies": {
     "firebase-admin": "^14.7.0",

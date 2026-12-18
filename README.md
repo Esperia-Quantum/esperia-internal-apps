@@ -2,12 +2,12 @@
 
 Internal tools for Esperia Quantum employees. The monorepo is built with **Turborepo** and **npm workspaces**.
 
-| Workspace                                        | What it is                                                                                                                                     |
-| ------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------- |
-| [`apps/esperia-hub`](apps/esperia-hub)             | Esperia Hub: a client-side React SPA (Vite, TypeScript, Tailwind CSS, shadcn/ui, SCSS). Modules: **Employees**, **HR**, **Finance**, **Admins** |
-| [`apps/firebase-backend`](apps/firebase-backend) | Cloud Functions, Firestore and Storage security rules, emulator config, seed and admin scripts, rules tests                                    |
-| [`packages/shared`](packages/shared)             | Plain TypeScript: types, roles and permissions, business logic. No React                                                                       |
-| [`packages/shared-ux`](packages/shared-ux)       | Shared React components: shadcn/ui primitives, Esperia custom components and the theme                                                         |
+| Workspace                                        | What it is                                                                                                                                      |
+| ------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| [`apps/esperia-hub`](apps/esperia-hub)           | Esperia Hub: a client-side React SPA (Vite, TypeScript, Tailwind CSS, shadcn/ui, SCSS). Modules: **Employees**, **HR**, **Finance**, **Admins** |
+| [`apps/firebase-backend`](apps/firebase-backend) | Cloud Functions, Firestore and Storage security rules, emulator config, seed and admin scripts, rules tests                                     |
+| [`packages/shared`](packages/shared)             | Plain TypeScript: types, roles and permissions, business logic. No React                                                                        |
+| [`packages/shared-ux`](packages/shared-ux)       | Shared React components: shadcn/ui primitives, Esperia custom components and the theme                                                          |
 
 Firebase project: **`esperia-internal-apps`**. Hosting site: **`esperia-hub`** (https://esperia-hub.web.app).
 
@@ -15,20 +15,54 @@ Firebase project: **`esperia-internal-apps`**. Hosting site: **`esperia-hub`** (
 
 ## Prerequisites
 
-| Tool       | Version                         | Notes                                                                                                                          |
-| ---------- | ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
-| Node.js    | **24** (see [`.nvmrc`](.nvmrc)) | With nvm, run `nvm use`, or add the [zsh auto-switch hook](https://github.com/nvm-sh/nvm#zsh)                                  |
-| npm        | 11+                             | Comes with Node 24                                                                                                             |
-| Java (JDK) | **25+**                         | Needed by the Firebase emulators. macOS: `brew install openjdk@25`, then add `/opt/homebrew/opt/openjdk@25/bin` to your `PATH` |
+| Tool       | Version                         | Notes                               |
+| ---------- | ------------------------------- | ----------------------------------- |
+| Git        | Any recent version              |                                     |
+| nvm        | Any recent version              | Installs and switches Node versions |
+| Node.js    | **24** (see [`.nvmrc`](.nvmrc)) | Install it with nvm                 |
+| npm        | 11+                             | Comes with Node 24                  |
+| Java (JDK) | **25+**                         | Needed by the Firebase emulators    |
+
+Optional, for debugging: [VS Code](https://code.visualstudio.com/) with the extensions it suggests when you open the repo (ESLint, Prettier, Tailwind CSS, Firebase rules), and Google Chrome (see [Debugging in VS Code](#debugging-in-vs-code)).
 
 The Firebase CLI is a dev dependency, so you don't need a global install. To run it from the repo, use `npx firebase …` inside `apps/firebase-backend`.
+
+### macOS
+
+```bash
+xcode-select --install          # Git (or: brew install git)
+brew install nvm                # then follow the setup steps it prints
+nvm install                     # Node 24, from .nvmrc
+brew install openjdk@25
+```
+
+Add `/opt/homebrew/opt/openjdk@25/bin` to your `PATH`. To switch Node automatically when you `cd` into the repo, add the [zsh auto-switch hook](https://github.com/nvm-sh/nvm#zsh).
+
+### Windows
+
+In PowerShell:
+
+```powershell
+winget install Git.Git
+winget install CoreyButler.NVMforWindows    # nvm for Windows
+winget install Microsoft.OpenJDK.25         # adds Java to PATH
+```
+
+Open a new terminal, then install Node:
+
+```powershell
+nvm install 24
+nvm use 24
+```
+
+nvm for Windows is a separate tool from nvm. It doesn't read `.nvmrc`, so always give the version: `nvm use 24`, not `nvm use`.
 
 ## Getting started
 
 ```bash
 git clone https://github.com/Esperia-Quantum/esperia-internal-apps.git
 cd esperia-internal-apps
-nvm use              # Node 24
+nvm use              # Node 24 (Windows: nvm use 24)
 npm install
 npm run dev
 ```
@@ -175,8 +209,8 @@ Then import it with `import { Dialog } from '@esperia/shared-ux/components/ui/di
 
 ## Environment files
 
-| File                              | Committed | Used by                                                                                 |
-| --------------------------------- | --------- | --------------------------------------------------------------------------------------- |
+| File                               | Committed | Used by                                                                                 |
+| ---------------------------------- | --------- | --------------------------------------------------------------------------------------- |
 | `apps/esperia-hub/.env`            | yes       | **Default.** `npm run dev`: `demo-esperia` on the local emulators                       |
 | `apps/esperia-hub/.env.production` | yes       | `vite build` (deploys) and `npm run dev:prod`: the real `esperia-internal-apps` project |
 | `apps/esperia-hub/.env.example`    | yes       | Template listing the variables                                                          |
@@ -200,12 +234,12 @@ Also recommended in the consoles: give developers no deploy rights on the produc
 
 Open **Run and Debug** and pick a configuration (`.vscode/launch.json`):
 
-| Configuration          | What it does                                                                                                                                                                                  |
-| ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Configuration          | What it does                                                                                                                                                                                   |
+| ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Debug: full stack**  | Starts `npm run dev` with the functions debugger, opens Chrome on the portal, and attaches to Cloud Functions. Breakpoints work in both `apps/esperia-hub/src` and `apps/firebase-backend/src` |
-| Portal: Chrome         | Attaches Chrome to an already running dev server on port 5173                                                                                                                                 |
-| Functions: attach      | Attaches to functions started with `npm run dev -- --inspect-functions` (port 9229)                                                                                                           |
-| Script: seed emulators | Runs `scripts/seed.ts` under the debugger                                                                                                                                                     |
+| Portal: Chrome         | Attaches Chrome to an already running dev server on port 5173                                                                                                                                  |
+| Functions: attach      | Attaches to functions started with `npm run dev -- --inspect-functions` (port 9229)                                                                                                            |
+| Script: seed emulators | Runs `scripts/seed.ts` under the debugger                                                                                                                                                      |
 
 While the functions debugger is attached, function timeouts are disabled and all functions share one process.
 
@@ -245,10 +279,18 @@ This needs Application Default Credentials (`gcloud auth application-default log
 
 ## Troubleshooting
 
-| Problem                                                    | Fix                                                                                                     |
-| ---------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
-| `Ports already in use`                                     | Another emulator instance is running. Stop it (Ctrl+C in its terminal), or find it with `lsof -i :8080` |
-| `firebase-tools no longer supports Java version before 25` | Install JDK 25 and put it on your `PATH` (see [Prerequisites](#prerequisites))                          |
-| `Firebase CLI … incompatible with Node.js v20`             | Run `nvm use` in the repo (Node 24)                                                                     |
-| `npm warn install-scripts …` during install                | Expected. npm 11 skips package install scripts by default, and nothing here needs them                  |
-| Signed in but a module says "No access"                    | Ask an org admin for the role. It applies within seconds, with no sign-out                              |
+| Problem                                                    | Fix                                                                                                                             |
+| ---------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| `Ports already in use`                                     | Another emulator instance is running. Stop it (Ctrl+C in its terminal), or find it with `lsof -i :8080` (Windows: `netstat -ano | findstr :8080`) |
+| `firebase-tools no longer supports Java version before 25` | Install JDK 25 and put it on your `PATH` (see [Prerequisites](#prerequisites))                                                  |
+| `Firebase CLI … incompatible with Node.js v20`             | Run `nvm use` in the repo (Node 24)                                                                                             |
+| `npm warn install-scripts …` during install                | Expected. npm 11 skips package install scripts by default, and nothing here needs them                                          |
+| Signed in but a module says "No access"                    | Ask an org admin for the role. It applies within seconds, with no sign-out                                                      |
+
+## Contributing
+
+Anyone can clone the repo, but only members of the [Esperia-Quantum](https://github.com/Esperia-Quantum) GitHub organization can push to it. To push over HTTPS, sign in with the GitHub CLI (`gh auth login`) or a personal access token, or clone with an SSH key instead.
+
+1. Create a branch from `main`.
+2. Before opening a pull request, run `npm run typecheck`, `npm run lint`, `npm run format:check` and, if you changed rules, `npm run test:rules`.
+3. Push the branch and open a pull request against `main`.
