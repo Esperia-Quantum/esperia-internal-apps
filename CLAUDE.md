@@ -9,12 +9,13 @@ Storage, Cloud Functions). Setup, roles, environments and deploys: `README.md`.
   TypeScript: no React, no Firebase. It ends up in the browser bundle, so no salaries or secrets.
 - `packages/shared-ux/` — `components/ui/` (shadcn, generated), `components/custom/`, theme tokens
   in `styles/globals.css`. Nothing specific to one app.
-- `apps/esperia-hub/src/` — `app/` (shell, router), `features/auth/`, `lib/` (Firebase client, hooks
-  used by several modules), `modules/<name>/` (`routes.tsx`, `pages/`, `components/`, `api.ts`).
-  Modules don't import each other; move shared code to `lib/` or a package.
+- `apps/esperia-hub/src/` — `app/` (router, providers), `features/` (auth, portal), `lib/`
+  (Firebase client, theme, hooks used by several apps), `apps/<name>/` (one per launcher app, under
+  its own URL: `routes.tsx`, its shell, `pages/`, `components/`, `api.ts`). `apps/admin/` is the
+  hub admin area. Apps don't import each other; move shared code to `lib/`, `features/` or a package.
 - `apps/firebase-backend/` — Cloud Functions in `src/` (export them from `src/index.ts`), security
   rules, scripts, rules tests.
-- New module: follow "Adding an ERP module" in `README.md`.
+- New or migrated app: follow "Adding (or migrating) an app" in `README.md`.
 
 ## Access control
 
