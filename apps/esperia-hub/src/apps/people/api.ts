@@ -45,7 +45,7 @@ function useLiveList<T>(
 
 const profilesQuery = () => collection(db, COLLECTIONS.employeeProfiles);
 const mapProfiles = (snap: QuerySnapshot) =>
-  snap.docs.map((d) => ({ ...(d.data() as EmployeeProfileSummary), employeeId: d.id }));
+  snap.docs.map((d) => ({ ...(d.data() as Partial<EmployeeProfileSummary>), employeeId: d.id }));
 
 /** Profile summaries; needs `hr:read`. */
 export function useEmployeeProfiles(enabled: boolean) {

@@ -46,9 +46,35 @@ export function countBy<T>(items: readonly T[], label: (item: T) => string | und
     .sort((a, b) => b.value - a.value || a.name.localeCompare(b.name));
 }
 
+/** People who started in the last `days` days, up to today (future start dates don't count). */
 export function joinedWithin(employees: readonly Employee[], days: number, today = new Date()) {
-  const from = startOfDay(today).getTime() - days * DAY_MS;
-  return employees.filter((e) => parseIsoDate(e.joinedOn).getTime() >= from).length;
+  const end = startOfDay(today).getTime();
+  const from = end - days * DAY_MS;
+  return employees.filter((e) => {
+    const joined = parseIsoDate(e.joinedOn).getTime();
+    return joined >= from && joined <= end;
+  }).length;
+}
+
+/**
+ * One profile summary per employee. Someone without a stored summary counts as a draft with
+ * nothing on record, and a stored summary missing fields gets the same defaults, so the figures
+ * never leave people out or break on incomplete data.
+ */
+export function profilesForEmployees(
+  employees: readonly Employee[],
+  profiles: readonly Partial<EmployeeProfileSummary>[],
+): EmployeeProfileSummary[] {
+  const stored = new Map(profiles.map((p) => [p.employeeId, p]));
+  return employees.map((e) => ({
+    status: 'draft',
+    completion: 0,
+    missingRecords: [...PROFILE_RECORDS],
+    pendingDocuments: 0,
+    updatedAt: '',
+    ...stored.get(e.id),
+    employeeId: e.id,
+  }));
 }
 
 /** The next yearly occurrence of `iso` on or after today, if it falls within `windowDays`. */

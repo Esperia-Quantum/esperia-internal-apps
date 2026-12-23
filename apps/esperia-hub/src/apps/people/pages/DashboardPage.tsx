@@ -8,6 +8,7 @@ import {
   missingRecordCounts,
   pendingDocumentCount,
   profileStatusCounts,
+  profilesForEmployees,
   upcomingAnniversaries,
   upcomingBirthdays,
 } from '@esperia/shared';
@@ -76,8 +77,7 @@ export default function DashboardPage() {
 
   const active = employees.employees.filter((e) => e.status === 'active');
   const inactive = employees.employees.length - active.length;
-  const activeIds = new Set(active.map((e) => e.id));
-  const activeProfiles = profiles.items.filter((p) => activeIds.has(p.employeeId));
+  const activeProfiles = profilesForEmployees(active, profiles.items);
   const statusCounts = profileStatusCounts(activeProfiles);
   const joined = joinedWithin(active, 30);
 
