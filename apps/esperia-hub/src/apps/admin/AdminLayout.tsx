@@ -7,10 +7,11 @@ import { cn } from '@esperia/shared-ux';
 
 import { useAuth } from '@/features/auth/auth-context';
 import { usingEmulators } from '@/lib/firebase';
-import { DashboardIcon, MODULE_ICONS } from './nav';
-import styles from './AppLayout.module.scss';
+import { MODULE_ICONS } from './nav';
+import styles from './AdminLayout.module.scss';
 
-export function AppLayout() {
+/** The hub's admin area: user accounts and roles, and finance until the Invoice app replaces it. */
+export function AdminLayout() {
   const { user, roles, signOut } = useAuth();
   const modules = getAccessibleModules(roles);
 
@@ -22,15 +23,12 @@ export function AppLayout() {
       <aside className={styles.sidebar}>
         <Link to="/" className={styles.brand} title="All apps">
           <img src="/favicon.svg" alt="" className="size-6 object-contain" />
-          Esperia Hub
+          Esperia Admin
         </Link>
-        <NavLink to="/dashboard" end className={linkClass}>
-          <DashboardIcon /> Dashboard
-        </NavLink>
         {modules.map((m) => {
           const Icon = MODULE_ICONS[m.id];
           return (
-            <NavLink key={m.id} to={`/${m.path}`} className={linkClass}>
+            <NavLink key={m.id} to={`/admin/${m.path}`} className={linkClass}>
               <Icon /> {m.label}
             </NavLink>
           );

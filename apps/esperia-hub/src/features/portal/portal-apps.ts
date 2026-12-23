@@ -24,7 +24,7 @@ export const PORTAL_APPS: readonly PortalApp[] = [
     blurb: 'Your profile, documents and HR requests in one place.',
     icon: Users,
     accent: 'var(--brand-red-light)',
-    to: '/dashboard',
+    to: '/people',
   },
   {
     id: 'timesheet',

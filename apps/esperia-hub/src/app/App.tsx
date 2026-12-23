@@ -1,25 +1,19 @@
 import { RouterProvider } from 'react-router';
-import { Toaster } from '@esperia/shared-ux/components/ui/sonner';
 
 import { AuthProvider } from '@/features/auth/AuthProvider';
+import { ThemeProvider } from '@/lib/ThemeProvider';
 import { ProductionBanner } from './ProductionBanner';
 import { router } from './router';
+import { ThemedToaster } from './ThemedToaster';
 
 export function App() {
   return (
-    <>
+    <ThemeProvider>
       <ProductionBanner />
       <AuthProvider>
         <RouterProvider router={router} />
       </AuthProvider>
-      <Toaster
-        theme="light"
-        position="top-right"
-        offset={{ top: 72, right: 16 }}
-        mobileOffset={{ top: 72, left: 12, right: 12 }}
-        richColors
-        closeButton
-      />
-    </>
+      <ThemedToaster />
+    </ThemeProvider>
   );
 }

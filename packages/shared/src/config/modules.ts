@@ -1,12 +1,13 @@
 import type { Permission } from './permissions.ts';
 
-export type ErpModuleId = 'hr' | 'finance' | 'employees' | 'admins';
+/** Sections of the hub's admin area (`/admin`). Each launcher app has its own navigation. */
+export type ErpModuleId = 'admins' | 'finance';
 
 export interface ErpModule {
   id: ErpModuleId;
   label: string;
   description: string;
-  /** Route segment under the portal root, e.g. `/hr`. */
+  /** Route segment under the admin area, e.g. `users` for `/admin/users`. */
   path: string;
   /** Permission needed to open the module. */
   requiredPermission: Permission;
@@ -14,18 +15,11 @@ export interface ErpModule {
 
 export const ERP_MODULES: readonly ErpModule[] = [
   {
-    id: 'employees',
-    label: 'Employees',
-    description: 'Company directory and employee records.',
-    path: 'employees',
-    requiredPermission: 'directory:read',
-  },
-  {
-    id: 'hr',
-    label: 'HR',
-    description: 'Headcount, onboarding and leave management.',
-    path: 'hr',
-    requiredPermission: 'hr:read',
+    id: 'admins',
+    label: 'Users & roles',
+    description: 'User accounts, roles and the audit log.',
+    path: 'users',
+    requiredPermission: 'users:read',
   },
   {
     id: 'finance',
@@ -33,13 +27,6 @@ export const ERP_MODULES: readonly ErpModule[] = [
     description: 'Payroll, expenses and budgets.',
     path: 'finance',
     requiredPermission: 'finance:read',
-  },
-  {
-    id: 'admins',
-    label: 'Admins',
-    description: 'User accounts, roles and the audit log.',
-    path: 'admins',
-    requiredPermission: 'users:read',
   },
 ];
 

@@ -108,6 +108,98 @@
   color-scheme: dark;
 }
 
+/*
+ * The Esperia brand palette for app screens (Esperia People first): warm off-white pages, forest-teal
+ * primary, a dark green sidebar, status tones and categorical chart colours. Add `.dark` alongside it
+ * for the dark theme.
+ */
+.brand-app {
+  --radius: 0.75rem;
+  --background: #f6f6f3;
+  --foreground: #101111;
+  --card: #ffffff;
+  --card-foreground: #101111;
+  --popover: #ffffff;
+  --popover-foreground: #101111;
+  --primary: var(--brand-forest);
+  --primary-foreground: #ffffff;
+  --secondary: #eaefeb;
+  --secondary-foreground: var(--brand-forest);
+  --muted: #f0f0ec;
+  --muted-foreground: #66706b;
+  --accent: #edf2ee;
+  --accent-foreground: var(--brand-forest);
+  --destructive: #a32f33;
+  --border: #e4e4de;
+  --input: #dcdcd5;
+  --ring: var(--brand-dusty-green);
+
+  --success: #1f6b5a;
+  --success-soft: #e3efea;
+  --info: #3c6e8f;
+  --info-soft: #e3edf3;
+  --warning: #a8512f;
+  --warning-soft: #fbe9e2;
+  --neutral: #6b6f6d;
+  --neutral-soft: #ececea;
+
+  --sidebar: #0b1f1c;
+  --sidebar-foreground: #ffffffd1;
+  --sidebar-muted: #ffffff73;
+  --sidebar-border: #ffffff12;
+  --sidebar-accent: #73a7a324;
+  --sidebar-highlight: #73a7a3;
+
+  /* Categorical chart slots, validated for colour-blind separation on the light surface. */
+  --cat-1: #2a78d6;
+  --cat-2: #eb6834;
+  --cat-3: #1baf7a;
+  --cat-4: #eda100;
+  --cat-5: #e87ba4;
+  --cat-other: #898781;
+  color-scheme: light;
+}
+
+.brand-app.dark {
+  --background: #0d0d0e;
+  --foreground: #ecefed;
+  --card: #141615;
+  --card-foreground: #ecefed;
+  --popover: #161918;
+  --popover-foreground: #ecefed;
+  --primary: #5fa393;
+  --primary-foreground: #0d0d0e;
+  --secondary: #1b2422;
+  --secondary-foreground: #cfe1db;
+  --muted: #1a1c1b;
+  --muted-foreground: #95a09b;
+  --accent: #1c2624;
+  --accent-foreground: #cfe1db;
+  --destructive: var(--brand-accent-red);
+  --border: #242827;
+  --input: #2c3130;
+  --ring: #5fa393;
+
+  --success: #6fc0a8;
+  --success-soft: #5fa39324;
+  --info: #8ab8d6;
+  --info-soft: #8ab8d621;
+  --warning: #eda088;
+  --warning-soft: #e5887024;
+  --neutral: #9aa29f;
+  --neutral-soft: #ffffff0f;
+
+  --sidebar: #080909;
+  --sidebar-border: #ffffff0f;
+
+  --cat-1: #3987e5;
+  --cat-2: #d95926;
+  --cat-3: #199e70;
+  --cat-4: #c98500;
+  --cat-5: #d55181;
+  color-scheme: dark;
+}
+
 @theme inline {
   --font-brand: 'Open Sans', ui-sans-serif, system-ui, sans-serif;
   --font-display: 'Raleway', 'Open Sans', ui-sans-serif, system-ui, sans-serif;
@@ -149,6 +241,16 @@
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-muted: var(--sidebar-muted);
+  --color-sidebar-highlight: var(--sidebar-highlight);
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-info: var(--info);
+  --color-info-soft: var(--info-soft);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+  --color-neutral: var(--neutral);
+  --color-neutral-soft: var(--neutral-soft);
 }
 
 @layer base {
@@ -157,5 +259,9 @@
   }
   body {
     @apply bg-background text-foreground antialiased;
+  }
+  .brand-app :is(h1, h2, h3) {
+    font-family: var(--font-display);
+    letter-spacing: -0.01em;
   }
 }

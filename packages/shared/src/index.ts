@@ -9,3 +9,4 @@ export * from './config/modules.ts';
 export * from './config/permissions.ts';
 export * from './logic/access.ts';
 export * from './logic/format.ts';
+export * from './logic/people-stats.ts';
