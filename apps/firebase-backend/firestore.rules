@@ -45,11 +45,29 @@ service cloud.firestore {
       allow write: if hasAnyRole(['hr']);
     }
 
+    // The shape of EmployeeProfileSummary. KEEP IN SYNC with PROFILE_STATUSES and PROFILE_RECORDS
+    // in packages/shared/src/types/profile.ts.
+    function isValidProfile(data, employeeId) {
+      return data.keys().hasAll(['employeeId', 'status', 'completion', 'missingRecords',
+                                 'pendingDocuments', 'updatedAt'])
+        && data.keys().hasOnly(['employeeId', 'status', 'completion', 'dateOfBirth',
+                                'missingRecords', 'pendingDocuments', 'updatedAt'])
+        && data.employeeId == employeeId
+        && data.status in ['verified', 'submitted', 'changes-requested', 'draft']
+        && data.completion is number && data.completion >= 0 && data.completion <= 100
+        && data.missingRecords is list
+        && data.missingRecords.hasOnly(['aadhaar', 'pan', 'bank', 'emergency-contact', 'nominee'])
+        && data.pendingDocuments is int && data.pendingDocuments >= 0
+        && data.updatedAt is string
+        && (!('dateOfBirth' in data) || data.dateOfBirth is string);
+    }
+
     // Profile summaries (status, completion, date of birth, missing records).
     // hr:read = ceo, hr; hr:write = hr.
     match /employeeProfiles/{employeeId} {
       allow read: if hasAnyRole(['ceo', 'hr']);
-      allow write: if hasAnyRole(['hr']);
+      allow create, update: if hasAnyRole(['hr']) && isValidProfile(request.resource.data, employeeId);
+      allow delete: if hasAnyRole(['hr']);
     }
 
     // hr:read = ceo, hr; hr:write = hr.
