@@ -45,6 +45,13 @@ service cloud.firestore {
       allow write: if hasAnyRole(['hr']);
     }
 
+    // Profile summaries (status, completion, date of birth, missing records).
+    // hr:read = ceo, hr; hr:write = hr.
+    match /employeeProfiles/{employeeId} {
+      allow read: if hasAnyRole(['ceo', 'hr']);
+      allow write: if hasAnyRole(['hr']);
+    }
+
     // hr:read = ceo, hr; hr:write = hr.
     match /hr/{document=**} {
       allow read: if hasAnyRole(['ceo', 'hr']);

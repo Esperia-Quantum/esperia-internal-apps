@@ -53,6 +53,7 @@ beforeEach(async () => {
     const db = ctx.firestore();
     await setDoc(doc(db, COLLECTIONS.employees, 'e1'), { firstName: 'Test' });
     await setDoc(doc(db, COLLECTIONS.compensation, 'e1'), { salary: 1 });
+    await setDoc(doc(db, COLLECTIONS.employeeProfiles, 'e1'), { status: 'draft' });
     await setDoc(doc(db, 'hr/policies'), { x: 1 });
     await setDoc(doc(db, 'finance/budget'), { x: 1 });
     await setDoc(doc(db, COLLECTIONS.users, 'someone-else'), { roles: [] });
@@ -112,6 +113,24 @@ describe('permission matrix matches ROLE_PERMISSIONS', () => {
       }
     });
   }
+});
+
+describe('employeeProfiles follow hr:read and hr:write', () => {
+  for (const subject of SUBJECTS) {
+    const canRead = hasPermission(subject.roles, 'hr:read');
+    const canWrite = hasPermission(subject.roles, 'hr:write');
+    it(`${subject.name}: ${canRead ? 'can' : 'cannot'} read, ${canWrite ? 'can' : 'cannot'} write`, async () => {
+      const db = dbAs(subject.roles);
+      const profile = doc(db, COLLECTIONS.employeeProfiles, 'e1');
+      await (canRead ? assertSucceeds(getDoc(profile)) : assertFails(getDoc(profile)));
+      const write = setDoc(profile, { status: 'verified' });
+      await (canWrite ? assertSucceeds(write) : assertFails(write));
+    });
+  }
+  it('non-company emails cannot read them, even with hr', async () => {
+    const db = dbAs(['hr'], { email: 'someone@gmail.com' });
+    await assertFails(getDoc(doc(db, COLLECTIONS.employeeProfiles, 'e1')));
+  });
 });
 
 describe('always denied for clients', () => {

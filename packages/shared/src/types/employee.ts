@@ -11,6 +11,22 @@ export type Department = (typeof DEPARTMENTS)[number];
 
 export type EmploymentStatus = 'active' | 'on-leave' | 'terminated';
 
+export const EMPLOYMENT_TYPES = [
+  'full-time',
+  'part-time',
+  'contract',
+  'intern',
+  'consultant',
+] as const;
+export type EmploymentType = (typeof EMPLOYMENT_TYPES)[number];
+export const EMPLOYMENT_TYPE_LABELS: Record<EmploymentType, string> = {
+  'full-time': 'Full-time',
+  'part-time': 'Part-time',
+  contract: 'Contract',
+  intern: 'Intern',
+  consultant: 'Consultant',
+};
+
 export const GENDERS = ['male', 'female', 'other', 'prefer-not-to-say'] as const;
 export type Gender = (typeof GENDERS)[number];
 export const GENDER_LABELS: Record<Gender, string> = {
@@ -46,6 +62,7 @@ export interface Employee {
   department: Department;
   title: string;
   status: EmploymentStatus;
+  employmentType?: EmploymentType;
   gender?: Gender;
   country: CountryCode;
   /** ISO date (YYYY-MM-DD). */

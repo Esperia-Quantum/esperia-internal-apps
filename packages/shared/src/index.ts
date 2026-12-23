@@ -1,6 +1,7 @@
 export * from './types/roles.ts';
 export * from './types/user.ts';
 export * from './types/employee.ts';
+export * from './types/profile.ts';
 export * from './config/collections.ts';
 export * from './config/company.ts';
 export * from './config/emulators.ts';

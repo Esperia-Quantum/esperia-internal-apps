@@ -3,6 +3,7 @@ export const COLLECTIONS = {
   users: 'users',
   employees: 'employees',
   compensation: 'compensation',
+  employeeProfiles: 'employeeProfiles',
   auditLogs: 'auditLogs',
 } as const;
 
