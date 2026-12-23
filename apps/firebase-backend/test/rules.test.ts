@@ -16,7 +16,16 @@ import {
 import { deleteDoc, doc, getDoc, setDoc } from 'firebase/firestore';
 import { ref, uploadString } from 'firebase/storage';
 import { afterAll, beforeAll, beforeEach, describe, it } from 'vitest';
-import { COLLECTIONS, ROLES, hasPermission, type Permission, type Role } from '@esperia/shared';
+import {
+  COLLECTIONS,
+  PROFILE_RECORDS,
+  PROFILE_STATUSES,
+  ROLES,
+  hasPermission,
+  type EmployeeProfileSummary,
+  type Permission,
+  type Role,
+} from '@esperia/shared';
 
 const root = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 let env: RulesTestEnvironment;
@@ -53,6 +62,7 @@ beforeEach(async () => {
     const db = ctx.firestore();
     await setDoc(doc(db, COLLECTIONS.employees, 'e1'), { firstName: 'Test' });
     await setDoc(doc(db, COLLECTIONS.compensation, 'e1'), { salary: 1 });
+    await setDoc(doc(db, COLLECTIONS.employeeProfiles, 'e1'), { status: 'draft' });
     await setDoc(doc(db, 'hr/policies'), { x: 1 });
     await setDoc(doc(db, 'finance/budget'), { x: 1 });
     await setDoc(doc(db, COLLECTIONS.users, 'someone-else'), { roles: [] });
@@ -90,6 +100,16 @@ const CHECKS: Partial<Record<Permission, (db: Db) => Promise<unknown>>> = {
   // assets:read only shows the launcher card; the asset app enforces its own access.
 };
 
+const VALID_PROFILE = {
+  employeeId: 'e1',
+  status: 'submitted',
+  completion: 80,
+  dateOfBirth: '1990-05-01',
+  missingRecords: ['nominee'],
+  pendingDocuments: 1,
+  updatedAt: '2026-12-23T00:00:00.000Z',
+} satisfies EmployeeProfileSummary;
+
 const SUBJECTS: { name: string; roles: Role[] }[] = [
   ...ROLES.map((r) => ({ name: r, roles: [r] })),
   { name: 'employee only (no roles)', roles: [] },
@@ -110,6 +130,57 @@ describe('permission matrix matches ROLE_PERMISSIONS', () => {
           await (allowed ? assertSucceeds(check(db)) : assertFails(check(db)));
         });
       }
+    });
+  }
+});
+
+describe('employeeProfiles follow hr:read and hr:write', () => {
+  for (const subject of SUBJECTS) {
+    const canRead = hasPermission(subject.roles, 'hr:read');
+    const canWrite = hasPermission(subject.roles, 'hr:write');
+    it(`${subject.name}: ${canRead ? 'can' : 'cannot'} read, ${canWrite ? 'can' : 'cannot'} write`, async () => {
+      const db = dbAs(subject.roles);
+      const profile = doc(db, COLLECTIONS.employeeProfiles, 'e1');
+      await (canRead ? assertSucceeds(getDoc(profile)) : assertFails(getDoc(profile)));
+      const write = setDoc(profile, VALID_PROFILE);
+      await (canWrite ? assertSucceeds(write) : assertFails(write));
+    });
+  }
+  it('non-company emails cannot read them, even with hr', async () => {
+    const db = dbAs(['hr'], { email: 'someone@gmail.com' });
+    await assertFails(getDoc(doc(db, COLLECTIONS.employeeProfiles, 'e1')));
+  });
+});
+
+describe('employeeProfiles must match EmployeeProfileSummary', () => {
+  const writeAsHr = (data: Record<string, unknown>) =>
+    setDoc(doc(dbAs(['hr']), COLLECTIONS.employeeProfiles, 'e1'), data);
+  const { dateOfBirth: _optional, ...withoutDateOfBirth } = VALID_PROFILE;
+
+  it('accepts a complete profile, with or without a date of birth', async () => {
+    await assertSucceeds(writeAsHr(VALID_PROFILE));
+    await assertSucceeds(writeAsHr(withoutDateOfBirth));
+  });
+  it('accepts every status and record the app knows', async () => {
+    for (const status of PROFILE_STATUSES) {
+      await assertSucceeds(writeAsHr({ ...VALID_PROFILE, status }));
+    }
+    await assertSucceeds(writeAsHr({ ...VALID_PROFILE, missingRecords: [...PROFILE_RECORDS] }));
+  });
+  const invalid: [string, Record<string, unknown>][] = [
+    ['a missing field', { status: 'verified' }],
+    ['an unknown field', { ...VALID_PROFILE, salary: 1 }],
+    ['another employee id', { ...VALID_PROFILE, employeeId: 'e2' }],
+    ['an unknown status', { ...VALID_PROFILE, status: 'approved' }],
+    ['completion over 100', { ...VALID_PROFILE, completion: 101 }],
+    ['completion as text', { ...VALID_PROFILE, completion: '50' }],
+    ['an unknown record', { ...VALID_PROFILE, missingRecords: ['passport'] }],
+    ['negative pending documents', { ...VALID_PROFILE, pendingDocuments: -1 }],
+    ['a non-text date of birth', { ...VALID_PROFILE, dateOfBirth: 19900101 }],
+  ];
+  for (const [label, data] of invalid) {
+    it(`rejects ${label}`, async () => {
+      await assertFails(writeAsHr(data));
     });
   }
 });

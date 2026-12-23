@@ -24,7 +24,7 @@ export const PORTAL_APPS: readonly PortalApp[] = [
     blurb: 'Your profile, documents and HR requests in one place.',
     icon: Users,
     accent: 'var(--brand-red-light)',
-    to: '/dashboard',
+    to: '/people',
   },
   {
     id: 'timesheet',
@@ -56,7 +56,7 @@ export const PORTAL_APPS: readonly PortalApp[] = [
     tag: 'IT',
     blurb: 'Track company devices, who has them and their handover sign-offs.',
     icon: Laptop,
-    accent: 'var(--brand-dusty-green)',
+    accent: 'var(--brand-amber-light)',
     permission: 'assets:read',
   },
 ];

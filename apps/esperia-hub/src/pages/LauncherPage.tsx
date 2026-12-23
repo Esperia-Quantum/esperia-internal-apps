@@ -1,8 +1,10 @@
-import { LogOut } from 'lucide-react';
-import { EMPLOYEE_ROLE_LABEL, ROLE_LABELS } from '@esperia/shared';
+import { Link } from 'react-router';
+import { LogOut, ShieldCheck } from 'lucide-react';
+import { getAccessibleModules } from '@esperia/shared';
 import { cn } from '@esperia/shared-ux';
 
 import { useAuth } from '@/features/auth/auth-context';
+import { usePerson } from '@/features/auth/use-person';
 import { AppCard } from '@/features/portal/AppCard';
 import { PortalHeader } from '@/features/portal/PortalHeader';
 import { PORTAL_APPS } from '@/features/portal/portal-apps';
@@ -12,19 +14,25 @@ import { UserChip } from '@/features/portal/UserChip';
 /** After sign-in: everyone picks an internal app here. Always dark, like the sign-in page. */
 export function LauncherPage() {
   const { user, roles, can, signOut } = useAuth();
+  const { name, firstName, roleLabel, photoUrl } = usePerson();
   if (!user) return null; // RequireAuth only renders this page for a signed-in user
 
-  const name = user.displayName || user.email?.split('@')[0] || 'there';
-  const firstName = name.split(' ')[0];
-  const roleLabel = roles.length
-    ? roles.map((r) => ROLE_LABELS[r]).join(', ')
-    : EMPLOYEE_ROLE_LABEL;
   const apps = PORTAL_APPS.filter((app) => !app.permission || can(app.permission));
+  const hasAdminArea = getAccessibleModules(roles).length > 0;
 
   return (
     <div className={PORTAL_THEME}>
       <PortalHeader logoLinksHome>
-        <UserChip name={name} subtitle={roleLabel} photoUrl={user.photoURL} />
+        <UserChip name={name} subtitle={roleLabel} photoUrl={photoUrl} />
+        {hasAdminArea && (
+          <Link
+            to="/admin"
+            className="border-foreground/15 bg-foreground/5 hover:border-brand-teal-light/60 hover:bg-brand-teal-light/10 ml-1 inline-flex items-center gap-2 rounded-full border px-3.5 py-2 text-sm font-semibold transition-colors"
+          >
+            <ShieldCheck className="size-4" aria-hidden />
+            <span className="max-sm:sr-only">Admin</span>
+          </Link>
+        )}
         <button
           type="button"
           onClick={() => void signOut()}

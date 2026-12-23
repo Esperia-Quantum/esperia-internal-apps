@@ -1,6 +1,7 @@
 export * from './types/roles.ts';
 export * from './types/user.ts';
 export * from './types/employee.ts';
+export * from './types/profile.ts';
 export * from './config/collections.ts';
 export * from './config/company.ts';
 export * from './config/emulators.ts';
@@ -8,3 +9,4 @@ export * from './config/modules.ts';
 export * from './config/permissions.ts';
 export * from './logic/access.ts';
 export * from './logic/format.ts';
+export * from './logic/people-stats.ts';

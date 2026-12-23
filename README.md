@@ -142,7 +142,7 @@ Run these from the repo root.
 
 ## Access control
 
-**Sign-in:** Google single sign-on with **`esperiaquantum.com`** accounts only; there is no email and password sign-in. Any other account, and any account whose email is not verified, is disabled on its first sign-in and refused by the security rules. After sign-in, the app launcher (`/`) lists the internal apps; the hub's dashboard is at `/dashboard`.
+**Sign-in:** Google single sign-on with **`esperiaquantum.com`** accounts only; there is no email and password sign-in. Any other account, and any account whose email is not verified, is disabled on its first sign-in and refused by the security rules. After sign-in, the app launcher (`/`) lists the internal apps; Esperia People is at `/people`, and the admin area (users, roles, finance) at `/admin`.
 
 **Roles** are stored in the Firebase Auth custom claim `roles`, as a list, so a user can hold several:
 
@@ -202,12 +202,16 @@ The company domain is set in [`packages/shared/src/config/company.ts`](packages/
 
 ```
 apps/esperia-hub/src/
-  app/              App shell, router, layout
+  app/              App, router, themed toaster
+  apps/<name>/      One folder per launcher app, under its own URL (/people, ...): routes.tsx,
+                    nav.ts, pages/, components/, api.ts
+    people/         Esperia People (dashboard, employees)
+    admin/          Hub admin area at /admin: users and roles, finance (until Invoice replaces it)
+  features/app-shell/  Layout every app shares: brand sidebar, top bar, light/dark theme
   features/auth/    AuthProvider (roles + permissions), route guards, sign-in form parts
   features/portal/  Brand frame of the sign-in page and app launcher (hands artwork, app cards)
-  modules/<name>/   One folder per ERP module: routes.tsx + pages/ + components/
-  pages/            Login, Launcher, Dashboard, NotFound
-  lib/              Firebase client (switches to emulators in emulator mode), hooks
+  pages/            Login, Launcher, NotFound
+  lib/              Firebase client (switches to emulators in emulator mode), theme, shared hooks
   styles/           Tailwind entry (index.css) + SCSS tokens/global styles
 apps/firebase-backend/
   src/              Cloud Functions (bundled with esbuild into dist/)
@@ -215,12 +219,23 @@ apps/firebase-backend/
   test/             Security rules tests
 ```
 
-### Adding an ERP module
+### Adding (or migrating) an app
 
-1. Add the module to `ERP_MODULES` in [`packages/shared/src/config/modules.ts`](packages/shared/src/config/modules.ts) with a `requiredPermission`. Add a new permission in `permissions.ts` if it needs one.
-2. Create `apps/esperia-hub/src/modules/<name>/routes.tsx`, copying an existing module. Pages load lazily behind `RequirePermission`.
-3. Register the route in `src/app/router.tsx` and an icon in `src/app/nav.ts`.
-4. Add Firestore rules for any new collections, plus test cases in `test/rules.test.ts`.
+Each card on the launcher is its own app, so it can be built or migrated in on its own.
+
+1. Create `apps/esperia-hub/src/apps/<name>/` with `nav.ts` (its sidebar sections), `routes.tsx`
+   (path `<name>`, element `<AppShell appName="…" sections={…} />`), `pages/`, `components/` and
+   `api.ts`, copying `apps/people/`. Pages load lazily; guard them with `RequirePermission`. Apps
+   don't import each other: shared code goes in `lib/`, `features/` or a package.
+2. Register the routes in `src/app/router.tsx` and point the app's card in
+   `features/portal/portal-apps.ts` at its URL.
+3. `AppShell` gives the app the brand theme with light and dark modes, the sidebar (with "All apps")
+   and the top bar, so pages only need theme tokens such as `bg-card` and `text-muted-foreground`.
+4. Add Firestore rules for any new collections, plus test cases in `test/rules.test.ts`. Add a new
+   permission in `permissions.ts` if it needs one.
+
+The admin area (`apps/admin/`) lists its sections in `ERP_MODULES` in
+[`packages/shared/src/config/modules.ts`](packages/shared/src/config/modules.ts).
 
 ### Styling
 
@@ -230,13 +245,17 @@ apps/firebase-backend/
 
 ### Adding shadcn/ui components
 
-Run this from `apps/esperia-hub`. The component installs into `packages/shared-ux`:
+Run this from `packages/shared-ux`, where the component and its dependencies install:
 
 ```bash
 npx shadcn@latest add dialog
 ```
 
-Then import it with `import { Dialog } from '@esperia/shared-ux/components/ui/dialog'`.
+Running it from `apps/esperia-hub` fails with "Could not load the workspace config in
+packages/shared". Then run `npm run format` (the generated file uses double quotes) and import it
+with `import { Dialog } from '@esperia/shared-ux/components/ui/dialog'`. If the hub also imports the
+underlying library directly (for example `toast` from `sonner`), add that library to the hub's
+`package.json` too.
 
 ## Environment files
 

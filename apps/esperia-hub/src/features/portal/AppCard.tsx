@@ -1,19 +1,16 @@
 import type { CSSProperties } from 'react';
 import { Link } from 'react-router';
-import { ArrowUpRight } from 'lucide-react';
-import { cn } from '@esperia/shared-ux';
+import { ArrowRight } from 'lucide-react';
+import { toast } from 'sonner';
 
 import type { PortalApp } from './portal-apps';
 import styles from './portal.module.scss';
 
-/** One app tile on the launcher. An available app's link covers the whole card. */
+/** One app tile on the launcher. Its action (a link, or a "coming soon" button) covers the whole card. */
 export function AppCard({ app }: { app: PortalApp }) {
   const Icon = app.icon;
   return (
-    <li
-      style={{ '--app-accent': app.accent } as CSSProperties}
-      className={cn(styles.card, app.to && styles.cardOpen)}
-    >
+    <li style={{ '--app-accent': app.accent } as CSSProperties} className={styles.card}>
       <span aria-hidden className={styles.cardGlow} />
       <span aria-hidden className={styles.cardIcon}>
         <Icon />
@@ -26,10 +23,20 @@ export function AppCard({ app }: { app: PortalApp }) {
       {app.to ? (
         <Link to={app.to} className={styles.cardAction}>
           Open<span className="sr-only"> {app.name}</span>
-          <ArrowUpRight aria-hidden />
+          <ArrowRight aria-hidden />
         </Link>
       ) : (
-        <p className={styles.cardAction}>Coming soon</p>
+        <button
+          type="button"
+          className={styles.cardAction}
+          onClick={() =>
+            toast.info(`${app.name} is coming soon`, {
+              description: 'It will open from here once it is ready.',
+            })
+          }
+        >
+          Coming soon<span className="sr-only">: {app.name}</span>
+        </button>
       )}
     </li>
   );

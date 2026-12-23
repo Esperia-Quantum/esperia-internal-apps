@@ -26,7 +26,7 @@ const STATUS_VARIANT: Record<EmploymentStatus, 'default' | 'secondary' | 'outlin
   terminated: 'outline',
 };
 
-export default function EmployeesListPage() {
+export default function EmployeesPage() {
   const { employees, loading, error } = useEmployees();
 
   return (

@@ -13,6 +13,7 @@ import {
   ROLE_LABELS,
   type Employee,
   type EmployeeCompensation,
+  type EmployeeProfileSummary,
   type UserProfile,
 } from '@esperia/shared';
 
@@ -28,11 +29,22 @@ const app = initializeApp({ projectId: EMULATOR_PROJECT_ID });
 const auth = getAuth(app);
 const db = getFirestore(app);
 
+/** ISO date `days` from today, `yearsAgo` years back, so relative mock data stays current. */
+function isoDate(days: number, yearsAgo = 0) {
+  const date = new Date();
+  date.setDate(date.getDate() + days);
+  date.setFullYear(date.getFullYear() - yearsAgo);
+  return date.toISOString().slice(0, 10);
+}
+
+type MockProfile = Omit<EmployeeProfileSummary, 'employeeId' | 'updatedAt'>;
+
 /**
- * Directory + compensation data for each test user (matched by email).
- * Kept here, not in @esperia/shared, so salaries never end up in the portal bundle.
+ * Directory + compensation data for each test user (matched by email), plus a mock profile
+ * summary for the People dashboard. Kept here, not in @esperia/shared, so salaries never end up
+ * in the portal bundle.
  */
-const EMPLOYEES: (Employee & { salary: number })[] = [
+const EMPLOYEES: (Employee & { salary: number; profile: MockProfile })[] = [
   {
     id: 'emp-001',
     firstName: 'Ethan',
@@ -43,7 +55,15 @@ const EMPLOYEES: (Employee & { salary: number })[] = [
     country: 'US',
     status: 'active',
     joinedOn: '2019-01-07',
+    employmentType: 'full-time',
     salary: 250000,
+    profile: {
+      status: 'verified',
+      completion: 100,
+      dateOfBirth: isoDate(12, 44),
+      missingRecords: [],
+      pendingDocuments: 0,
+    },
   },
   {
     id: 'emp-002',
@@ -55,7 +75,15 @@ const EMPLOYEES: (Employee & { salary: number })[] = [
     country: 'US',
     status: 'active',
     joinedOn: '2019-01-07',
+    employmentType: 'full-time',
     salary: 230000,
+    profile: {
+      status: 'verified',
+      completion: 95,
+      dateOfBirth: '1982-03-14',
+      missingRecords: [],
+      pendingDocuments: 0,
+    },
   },
   {
     id: 'emp-003',
@@ -67,7 +95,15 @@ const EMPLOYEES: (Employee & { salary: number })[] = [
     country: 'IN',
     status: 'active',
     joinedOn: '2020-03-02',
+    employmentType: 'full-time',
     salary: 4200000,
+    profile: {
+      status: 'submitted',
+      completion: 85,
+      dateOfBirth: isoDate(3, 34),
+      missingRecords: ['nominee'],
+      pendingDocuments: 1,
+    },
   },
   {
     id: 'emp-004',
@@ -79,7 +115,15 @@ const EMPLOYEES: (Employee & { salary: number })[] = [
     country: 'IN',
     status: 'active',
     joinedOn: '2022-06-13',
+    employmentType: 'full-time',
     salary: 1800000,
+    profile: {
+      status: 'changes-requested',
+      completion: 60,
+      dateOfBirth: '1996-11-02',
+      missingRecords: ['pan', 'bank'],
+      pendingDocuments: 2,
+    },
   },
   {
     id: 'emp-005',
@@ -91,7 +135,15 @@ const EMPLOYEES: (Employee & { salary: number })[] = [
     country: 'IN',
     status: 'active',
     joinedOn: '2023-01-16',
+    employmentType: 'contract',
     salary: 1200000,
+    profile: {
+      status: 'draft',
+      completion: 35,
+      dateOfBirth: '1998-07-21',
+      missingRecords: ['aadhaar', 'pan', 'bank', 'emergency-contact', 'nominee'],
+      pendingDocuments: 0,
+    },
   },
   {
     id: 'emp-006',
@@ -103,7 +155,15 @@ const EMPLOYEES: (Employee & { salary: number })[] = [
     country: 'IN',
     status: 'active',
     joinedOn: '2022-09-05',
+    employmentType: 'full-time',
     salary: 1600000,
+    profile: {
+      status: 'submitted',
+      completion: 80,
+      dateOfBirth: '1995-01-30',
+      missingRecords: ['emergency-contact'],
+      pendingDocuments: 1,
+    },
   },
   {
     id: 'emp-007',
@@ -115,7 +175,37 @@ const EMPLOYEES: (Employee & { salary: number })[] = [
     country: 'IN',
     status: 'active',
     joinedOn: '2023-08-21',
+    employmentType: 'full-time',
     salary: 1400000,
+    profile: {
+      status: 'draft',
+      completion: 45,
+      dateOfBirth: '1997-05-09',
+      missingRecords: ['bank', 'nominee'],
+      pendingDocuments: 0,
+    },
+  },
+  // A recent joiner with no sign-in account yet, so "joined in the last 30 days" has someone.
+  {
+    id: 'emp-008',
+    firstName: 'Meera',
+    lastName: 'Iyer',
+    email: 'meera@esperiaquantum.com',
+    title: 'Design Intern',
+    department: 'Design',
+    gender: 'female',
+    country: 'IN',
+    status: 'active',
+    joinedOn: isoDate(-9),
+    employmentType: 'intern',
+    salary: 360000,
+    profile: {
+      status: 'draft',
+      completion: 20,
+      dateOfBirth: isoDate(21, 22),
+      missingRecords: ['aadhaar', 'bank', 'emergency-contact', 'nominee'],
+      pendingDocuments: 1,
+    },
   },
 ];
 
@@ -191,8 +281,10 @@ async function main() {
   console.log(chalk.bold('\nEmployees'));
   const batch = db.batch();
   const now = new Date().toISOString();
-  for (const { salary, ...employee } of EMPLOYEES) {
+  for (const { salary, profile, ...employee } of EMPLOYEES) {
     batch.set(db.collection(COLLECTIONS.employees).doc(employee.id), employee);
+    const summary: EmployeeProfileSummary = { ...profile, employeeId: employee.id, updatedAt: now };
+    batch.set(db.collection(COLLECTIONS.employeeProfiles).doc(employee.id), summary);
     const compensation: EmployeeCompensation = {
       employeeId: employee.id,
       salary,
@@ -202,7 +294,9 @@ async function main() {
     batch.set(db.collection(COLLECTIONS.compensation).doc(employee.id), compensation);
   }
   await batch.commit();
-  console.log(`  ${chalk.green('✔')} ${EMPLOYEES.length} employees + compensation records written`);
+  console.log(
+    `  ${chalk.green('✔')} ${EMPLOYEES.length} employees + compensation and profile records written`,
+  );
 
   console.log(
     `\n${chalk.green.bold('Done.')} Sign in with ${chalk.yellow('Continue with Google')} on the` +
