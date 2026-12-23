@@ -1,7 +1,13 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useLayoutEffect, useState } from 'react';
 import { Outlet } from 'react-router';
-import { Menu, X } from 'lucide-react';
+import { Menu } from 'lucide-react';
 import { cn } from '@esperia/shared-ux';
+import {
+  Sheet,
+  SheetContent,
+  SheetTitle,
+  SheetTrigger,
+} from '@esperia/shared-ux/components/ui/sheet';
 
 import { useTheme } from '@/lib/theme-context';
 import { AppSidebar } from './AppSidebar';
@@ -43,19 +49,6 @@ export function AppShell({
   usePageTheme();
   const [collapsed, setCollapsed] = useState(readCollapsed);
   const [menuOpen, setMenuOpen] = useState(false);
-  const menuButton = useRef<HTMLButtonElement>(null);
-
-  useEffect(() => {
-    if (!menuOpen) return;
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setMenuOpen(false);
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [menuOpen]);
-
-  const closeMenu = () => {
-    setMenuOpen(false);
-    menuButton.current?.focus();
-  };
 
   const toggleCollapsed = () =>
     setCollapsed((current) => {
@@ -68,75 +61,61 @@ export function AppShell({
     });
 
   return (
-    <div className="bg-background text-foreground min-h-dvh">
-      <a
-        href="#main"
-        className="focus:bg-card sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[60] focus:rounded-lg focus:px-3 focus:py-2 focus:text-sm focus:font-semibold"
-      >
-        Skip to content
-      </a>
-
-      <aside
-        className={cn(
-          'bg-sidebar fixed inset-y-0 left-0 z-30 hidden transition-[width] duration-200 motion-reduce:transition-none lg:block',
-          collapsed ? 'w-[76px]' : 'w-64',
-        )}
-      >
-        <AppSidebar appName={appName} sections={sections} collapsed={collapsed} />
-      </aside>
-
-      {menuOpen && (
-        <div
-          className="fixed inset-0 z-40 lg:hidden"
-          role="dialog"
-          aria-modal="true"
-          aria-label="Navigation"
+    // The Sheet (Radix Dialog) traps focus while the phone menu is open, closes on Escape and
+    // returns focus to the menu button.
+    <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
+      <div className="bg-background text-foreground min-h-dvh">
+        <a
+          href="#main"
+          className="focus:bg-card sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[60] focus:rounded-lg focus:px-3 focus:py-2 focus:text-sm focus:font-semibold"
         >
-          <div className="absolute inset-0 bg-black/55" onClick={closeMenu} aria-hidden />
-          <aside className="bg-sidebar absolute inset-y-0 left-0 w-72 max-w-[85vw] shadow-2xl">
-            <button
-              type="button"
-              onClick={closeMenu}
-              aria-label="Close menu"
-              autoFocus
-              className="absolute top-4 right-3 rounded-lg p-1.5 text-white/70 hover:bg-white/10"
-            >
-              <X className="size-5" aria-hidden />
-            </button>
-            <AppSidebar
-              appName={appName}
-              sections={sections}
-              onNavigate={() => setMenuOpen(false)}
-            />
-          </aside>
-        </div>
-      )}
+          Skip to content
+        </a>
 
-      <div
-        className={cn(
-          'transition-[padding] duration-200 motion-reduce:transition-none',
-          collapsed ? 'lg:pl-[76px]' : 'lg:pl-64',
-        )}
-      >
-        <AppTopBar
-          collapsed={collapsed}
-          onToggleCollapsed={toggleCollapsed}
-          menuButton={
-            <button
-              ref={menuButton}
-              type="button"
-              onClick={() => setMenuOpen(true)}
-              aria-label="Open menu"
-              className="hover:bg-muted rounded-lg p-2 lg:hidden"
-            >
-              <Menu className="size-5" aria-hidden />
-            </button>
-          }
-        />
-        <main id="main" className="mx-auto w-full max-w-[1280px] px-4 py-6 sm:px-6 sm:py-8">
-          <Outlet />
-        </main>
+        <aside
+          className={cn(
+            'bg-sidebar fixed inset-y-0 left-0 z-30 hidden transition-[width] duration-200 motion-reduce:transition-none lg:block',
+            collapsed ? 'w-[76px]' : 'w-64',
+          )}
+        >
+          <AppSidebar appName={appName} sections={sections} collapsed={collapsed} />
+        </aside>
+
+        <SheetContent
+          side="left"
+          aria-describedby={undefined}
+          className="bg-sidebar text-sidebar-foreground w-72 max-w-[85vw] gap-0 border-none p-0 sm:max-w-[85vw] lg:hidden"
+        >
+          <SheetTitle className="sr-only">{appName} navigation</SheetTitle>
+          <AppSidebar appName={appName} sections={sections} onNavigate={() => setMenuOpen(false)} />
+        </SheetContent>
+
+        <div
+          className={cn(
+            'transition-[padding] duration-200 motion-reduce:transition-none',
+            collapsed ? 'lg:pl-[76px]' : 'lg:pl-64',
+          )}
+        >
+          <AppTopBar
+            collapsed={collapsed}
+            onToggleCollapsed={toggleCollapsed}
+            menuButton={
+              <SheetTrigger asChild>
+                <button
+                  type="button"
+                  aria-label="Open menu"
+                  className="hover:bg-muted rounded-lg p-2 lg:hidden"
+                >
+                  <Menu className="size-5" aria-hidden />
+                </button>
+              </SheetTrigger>
+            }
+          />
+          <main id="main" className="mx-auto w-full max-w-[1280px] px-4 py-6 sm:px-6 sm:py-8">
+            <Outlet />
+          </main>
+        </div>
       </div>
-    </div>
+    </Sheet>
   );
 }
