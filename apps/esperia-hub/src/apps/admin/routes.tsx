@@ -1,16 +1,17 @@
 import type { RouteObject } from 'react-router';
 import { getModule } from '@esperia/shared';
 
+import { AppShell } from '@/features/app-shell/AppShell';
 import { RequirePermission } from '@/features/auth/RequirePermission';
 import { AdminHome } from './AdminHome';
-import { AdminLayout } from './AdminLayout';
+import { ADMIN_NAV } from './nav';
 
 const users = getModule('admins');
 const finance = getModule('finance');
 
 export const adminRoutes: RouteObject = {
   path: 'admin',
-  element: <AdminLayout />,
+  element: <AppShell appName="Esperia Admin" sections={ADMIN_NAV} />,
   children: [
     { index: true, element: <AdminHome /> },
     {

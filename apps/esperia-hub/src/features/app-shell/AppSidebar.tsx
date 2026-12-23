@@ -3,7 +3,7 @@ import { LayoutGrid, type LucideIcon } from 'lucide-react';
 import { cn } from '@esperia/shared-ux';
 
 import { useAuth } from '@/features/auth/auth-context';
-import { PEOPLE_NAV } from '../nav';
+import type { AppNavSection } from './types';
 
 interface SidebarLinkProps {
   to: string;
@@ -40,11 +40,15 @@ function SidebarLink({ to, label, icon: Icon, end, collapsed, onNavigate }: Side
   );
 }
 
-/** The People app's navigation: brand logo, sections, and a way back to the launcher. */
-export function PeopleSidebar({
+/** An app's navigation: brand logo, its sections, and a way back to the launcher. */
+export function AppSidebar({
+  appName,
+  sections,
   collapsed = false,
   onNavigate,
 }: {
+  appName: string;
+  sections: readonly AppNavSection[];
   collapsed?: boolean;
   onNavigate?: () => void;
 }) {
@@ -73,8 +77,8 @@ export function PeopleSidebar({
           )}
         </Link>
       </div>
-      <nav aria-label="Esperia People" className="flex-1 space-y-6 overflow-y-auto px-3 py-2">
-        {PEOPLE_NAV.map((section) => {
+      <nav aria-label={appName} className="flex-1 space-y-6 overflow-y-auto px-3 py-2">
+        {sections.map((section) => {
           const items = section.items.filter((i) => !i.permission || can(i.permission));
           if (items.length === 0) return null;
           return (

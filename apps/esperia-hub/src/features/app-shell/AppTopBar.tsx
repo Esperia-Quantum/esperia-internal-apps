@@ -11,7 +11,7 @@ import { useTheme } from '@/lib/theme-context';
 const iconButton =
   'text-muted-foreground hover:bg-muted hover:text-foreground rounded-xl p-2.5 transition-colors [&_svg]:size-[18px]';
 
-export function PeopleTopBar({
+export function AppTopBar({
   collapsed,
   onToggleCollapsed,
   menuButton,

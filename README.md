@@ -204,9 +204,10 @@ The company domain is set in [`packages/shared/src/config/company.ts`](packages/
 apps/esperia-hub/src/
   app/              App, router, themed toaster
   apps/<name>/      One folder per launcher app, under its own URL (/people, ...): routes.tsx,
-                    its shell, pages/, components/, api.ts
+                    nav.ts, pages/, components/, api.ts
     people/         Esperia People (dashboard, employees)
     admin/          Hub admin area at /admin: users and roles, finance (until Invoice replaces it)
+  features/app-shell/  Layout every app shares: brand sidebar, top bar, light/dark theme
   features/auth/    AuthProvider (roles + permissions), route guards, sign-in form parts
   features/portal/  Brand frame of the sign-in page and app launcher (hands artwork, app cards)
   pages/            Login, Launcher, NotFound
@@ -222,14 +223,14 @@ apps/firebase-backend/
 
 Each card on the launcher is its own app, so it can be built or migrated in on its own.
 
-1. Create `apps/esperia-hub/src/apps/<name>/` with `routes.tsx` (path `<name>`, its own shell as the
-   element), `pages/`, `components/` and `api.ts`, copying `apps/people/`. Pages load lazily; guard
-   them with `RequirePermission`. Apps don't import each other: shared code goes in `lib/`,
-   `features/` or a package.
+1. Create `apps/esperia-hub/src/apps/<name>/` with `nav.ts` (its sidebar sections), `routes.tsx`
+   (path `<name>`, element `<AppShell appName="…" sections={…} />`), `pages/`, `components/` and
+   `api.ts`, copying `apps/people/`. Pages load lazily; guard them with `RequirePermission`. Apps
+   don't import each other: shared code goes in `lib/`, `features/` or a package.
 2. Register the routes in `src/app/router.tsx` and point the app's card in
    `features/portal/portal-apps.ts` at its URL.
-3. App screens use the brand theme: the shell adds `brand-app` (and `dark` for the dark theme) to the
-   page, as `PeopleShell` does with `useTheme()`.
+3. `AppShell` gives the app the brand theme with light and dark modes, the sidebar (with "All apps")
+   and the top bar, so pages only need theme tokens such as `bg-card` and `text-muted-foreground`.
 4. Add Firestore rules for any new collections, plus test cases in `test/rules.test.ts`. Add a new
    permission in `permissions.ts` if it needs one.
 

@@ -1,12 +1,13 @@
 import type { RouteObject } from 'react-router';
 
+import { AppShell } from '@/features/app-shell/AppShell';
 import { RequirePermission } from '@/features/auth/RequirePermission';
 import { NotFoundPage } from '@/pages/NotFoundPage';
-import { PeopleShell } from './PeopleShell';
+import { PEOPLE_NAV } from './nav';
 
 export const peopleRoutes: RouteObject = {
   path: 'people',
-  element: <PeopleShell />,
+  element: <AppShell appName="Esperia People" sections={PEOPLE_NAV} />,
   children: [
     {
       index: true,

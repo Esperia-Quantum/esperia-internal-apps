@@ -15,7 +15,7 @@ export default function UsersPage() {
   return (
     <>
       <PageHeader
-        title="Admins"
+        title="Users & roles"
         description={
           can('users:manage-roles')
             ? 'Assign roles to Esperia Quantum accounts. Changes apply within seconds; no sign-out needed.'

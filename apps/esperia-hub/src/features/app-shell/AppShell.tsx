@@ -4,10 +4,11 @@ import { Menu, X } from 'lucide-react';
 import { cn } from '@esperia/shared-ux';
 
 import { useTheme } from '@/lib/theme-context';
-import { PeopleSidebar } from './components/PeopleSidebar';
-import { PeopleTopBar } from './components/PeopleTopBar';
+import { AppSidebar } from './AppSidebar';
+import { AppTopBar } from './AppTopBar';
+import type { AppNavSection } from './types';
 
-const COLLAPSED_KEY = 'esperia.people.sidebar';
+const COLLAPSED_KEY = 'esperia.sidebar';
 
 function readCollapsed() {
   try {
@@ -28,8 +29,17 @@ function usePageTheme() {
   }, [theme]);
 }
 
-/** Esperia People's layout: brand sidebar (collapsible on desktop, a drawer on small screens). */
-export function PeopleShell() {
+/**
+ * The layout every launcher app shares: brand sidebar with the app's own navigation (collapsible on
+ * desktop, a drawer on small screens), top bar with theme switch and sign-out, and the brand theme.
+ */
+export function AppShell({
+  appName,
+  sections,
+}: {
+  appName: string;
+  sections: readonly AppNavSection[];
+}) {
   usePageTheme();
   const [collapsed, setCollapsed] = useState(readCollapsed);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -72,7 +82,7 @@ export function PeopleShell() {
           collapsed ? 'w-[76px]' : 'w-64',
         )}
       >
-        <PeopleSidebar collapsed={collapsed} />
+        <AppSidebar appName={appName} sections={sections} collapsed={collapsed} />
       </aside>
 
       {menuOpen && (
@@ -93,7 +103,11 @@ export function PeopleShell() {
             >
               <X className="size-5" aria-hidden />
             </button>
-            <PeopleSidebar onNavigate={() => setMenuOpen(false)} />
+            <AppSidebar
+              appName={appName}
+              sections={sections}
+              onNavigate={() => setMenuOpen(false)}
+            />
           </aside>
         </div>
       )}
@@ -104,7 +118,7 @@ export function PeopleShell() {
           collapsed ? 'lg:pl-[76px]' : 'lg:pl-64',
         )}
       >
-        <PeopleTopBar
+        <AppTopBar
           collapsed={collapsed}
           onToggleCollapsed={toggleCollapsed}
           menuButton={
