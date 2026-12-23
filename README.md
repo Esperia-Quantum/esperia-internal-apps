@@ -230,13 +230,17 @@ apps/firebase-backend/
 
 ### Adding shadcn/ui components
 
-Run this from `apps/esperia-hub`. The component installs into `packages/shared-ux`:
+Run this from `packages/shared-ux`, where the component and its dependencies install:
 
 ```bash
 npx shadcn@latest add dialog
 ```
 
-Then import it with `import { Dialog } from '@esperia/shared-ux/components/ui/dialog'`.
+Running it from `apps/esperia-hub` fails with "Could not load the workspace config in
+packages/shared". Then run `npm run format` (the generated file uses double quotes) and import it
+with `import { Dialog } from '@esperia/shared-ux/components/ui/dialog'`. If the hub also imports the
+underlying library directly (for example `toast` from `sonner`), add that library to the hub's
+`package.json` too.
 
 ## Environment files
 

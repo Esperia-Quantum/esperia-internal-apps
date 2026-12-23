@@ -43,7 +43,8 @@ Storage, Cloud Functions). Setup, roles, environments and deploys: `README.md`.
   converted.
 - Style with theme tokens (`bg-primary`, `text-muted-foreground`, `var(--border)` in SCSS), not raw
   colors; only environment warnings and status badges use them. `styles/index.css` stays plain CSS.
-- shadcn: run `npx shadcn@latest add <component>` from `apps/esperia-hub` (installs to `shared-ux`).
+- shadcn: run `npx shadcn@latest add <component>` from `packages/shared-ux` (from the hub it fails
+  on `packages/shared`), then format the generated file.
 - Relative imports in `packages/` and the backend include the extension (`./roles.ts`); the hub uses
   `@/` without one.
 - `lib/environment.ts` must not import Firebase, and `main.tsx` loads `App` only after its check
