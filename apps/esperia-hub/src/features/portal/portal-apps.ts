@@ -56,7 +56,7 @@ export const PORTAL_APPS: readonly PortalApp[] = [
     tag: 'IT',
     blurb: 'Track company devices, who has them and their handover sign-offs.',
     icon: Laptop,
-    accent: 'var(--brand-dusty-green)',
+    accent: 'var(--brand-amber-light)',
     permission: 'assets:read',
   },
 ];

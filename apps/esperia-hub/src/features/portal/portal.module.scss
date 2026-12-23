@@ -215,10 +215,7 @@ $stacked: 1080px; // below this the sign-in page puts the hands above the form
     background-color 0.2s,
     transform 0.2s,
     box-shadow 0.2s;
-}
 
-// Only cards that open something lift on hover; the whole card is the link's click target.
-.cardOpen {
   &:hover,
   &:has(:focus-visible) {
     transform: translateY(-3px);
@@ -237,7 +234,7 @@ $stacked: 1080px; // below this the sign-in page puts the hands above the form
   }
 
   &:hover .cardAction svg {
-    transform: translate(2px, -2px);
+    transform: translateX(3px);
   }
 }
 
@@ -299,8 +296,10 @@ $stacked: 1080px; // below this the sign-in page puts the hands above the form
   }
 }
 
-a.cardAction {
+a.cardAction,
+button.cardAction {
   outline: none;
+  cursor: pointer;
 
   // stretch the link over the whole card
   &::after {
@@ -318,8 +317,8 @@ a.cardAction {
     transition: none;
   }
 
-  .cardOpen:hover,
-  .cardOpen:has(:focus-visible) {
+  .card:hover,
+  .card:has(:focus-visible) {
     transform: none;
   }
 }
