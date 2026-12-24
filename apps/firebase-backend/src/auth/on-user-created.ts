@@ -8,6 +8,8 @@ import { writeAuditLog } from '../audit.ts';
 /**
  * Runs when a Firebase Auth account is created (first Google sign-in).
  * - Non-company or unverified emails: the account is disabled (rules deny them anyway).
+ *   Backstop only: beforeUserCreatedCheck rejects these before the account exists. This branch
+ *   runs for accounts that skip it (Admin SDK, console, or the blocking function not deployed).
  * - Company users: gets `roles: []` (baseline directory access) and a `users/{uid}` profile.
  * Uses the v1 trigger because v2 has no non-blocking "user created" event.
  */

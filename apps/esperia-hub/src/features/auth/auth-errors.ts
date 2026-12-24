@@ -20,6 +20,13 @@ const MESSAGES: Record<string, string> = {
 
 /** A sentence a person can act on, for any error thrown by a Firebase sign-in call. */
 export function describeAuthError(error: unknown): string {
-  if (error instanceof FirebaseError) return MESSAGES[error.code] ?? FALLBACK;
+  if (error instanceof FirebaseError) {
+    // The beforeUserCreatedCheck blocking function rejected a non-company account. The SDK
+    // reports it as internal-error, with the function's error payload as the message.
+    if (error.code === 'auth/internal-error' && error.message.includes('PERMISSION_DENIED')) {
+      return NOT_COMPANY;
+    }
+    return MESSAGES[error.code] ?? FALLBACK;
+  }
   return FALLBACK;
 }

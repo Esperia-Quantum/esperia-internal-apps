@@ -299,6 +299,11 @@ While the functions debugger is attached, function timeouts are disabled and all
 
 - **Authentication → Sign-in method:** turn on **Google**. Leave Email/Password off.
 - **Authentication → Settings → Authorized domains:** add `esperia-hub.web.app`.
+- **Authentication → Settings:** upgrade to **Firebase Authentication with Identity Platform**
+  (free up to 50k monthly active users on Blaze). Do this before the first deploy: it's needed for
+  the `beforeUserCreatedCheck` blocking function, which rejects non-company or unverified Google
+  accounts before Firebase Auth creates them. The `hd` sign-in parameter only filters Google's
+  account picker; this function is what keeps those accounts out.
 - Create **Firestore** and **Storage** if they don't exist yet.
 - **Billing:** Cloud Functions need the **Blaze** plan.
 
